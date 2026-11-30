@@ -113,6 +113,22 @@ Bump the version in all plugin manifests together (`plugin.json`,
 updates — without a bump, Claude Code users on marketplace installs do not
 update.
 
+`server.json` versions the hosted server, not the plugin: its `version` is the
+server's own version (`2026-12-16` → `2026.12.16`). Its `description` stays
+≤ 100 characters; the registry rejects longer ones.
+
+### Official MCP Registry
+
+Directories (Glama, GitHub MCP Registry, PulseMCP) copy `server.json` from
+<https://registry.modelcontextprotocol.io>. After a `server.json` change merges:
+
+1. `mcp-publisher validate`
+2. `mcp-publisher login dns --domain toughtongueai.com --private-key <key>`
+   (namespace `com.toughtongueai` is DNS-verified; key holder only)
+3. `mcp-publisher publish`
+4. `curl -s "https://registry.modelcontextprotocol.io/v0.1/servers?search=com.toughtongueai/mcp"`
+   shows the new version with `isLatest: true`.
+
 ## Releasing & Publishing
 
 ### Pre-release checklist (every release)

@@ -1,6 +1,7 @@
 # Tough Tongue AI Skills
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-com.toughtongueai%2Fmcp-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.toughtongueai/mcp)
+[![Tough Tongue AI MCP connector](https://glama.ai/mcp/connectors/com.toughtongueai/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.toughtongueai/mcp)
 
 [Tough Tongue AI](https://app.toughtongueai.com) is the platform for tough
 conversations. Some the AI takes: voice agents that call, demo, screen, and

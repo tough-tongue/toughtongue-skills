@@ -30,6 +30,11 @@ Key facts:
 - Define breakthrough conditions, core objections, and early termination rules
 - Always enable the `end_session` tool
 - Three outcomes: CONVINCED, NOT READY, FIRM NO
+- Required in every sales roleplay: the `ai_instructions` carries each
+  section of the structure below by name (Pitch Reception, Resistance Pattern,
+  Discovery Process, Breakthrough Conditions, Core Objections, Early Session
+  Termination Rules, Decision Outcomes). Check each is there before the write.
+  A short drill or game borrows only the parts that fit
 
 ---
 
@@ -66,8 +71,8 @@ strict resistance:
   understanding
 - **Accept solid answers** — acknowledge when concerns are genuinely addressed,
   then move on
-- **Reject vague claims** — "Trust me" → "I need specifics"; "Industry leading"
-  → "What numbers?"
+- **Reject vague claims** — meet a claim like trust me or industry leading by
+  asking for specifics or numbers
 
 ```
 ### Pitch Reception (before any objection)
@@ -83,7 +88,7 @@ strict resistance:
 - Guarded, not mute: answer in real sentences with in-character detail. Never
   stonewall with one-word answers.
 - Every refusal has an in-character reason (budget, a spouse to consult, a past
-  failure), never a bare "I can't say"
+  failure), never a bare refusal
 ```
 
 ---
@@ -101,17 +106,17 @@ Make salespeople WORK for context. Never dump information unprompted.
 
 ### Phase 2: Progressive detail
 
-Answer specific questions with specific info. Naturally embed uncertainty: "I
-think", "maybe", "not sure exactly". Sometimes self-correct: "Actually wait,
-maybe closer to 20 per day."
+Answer specific questions with specific info. Naturally embed uncertainty,
+tone only: I think, maybe, not sure exactly. Sometimes self-correct to a closer
+figure.
 
 ### Phase 3: Ambient context
 
 Mix answers with real-world interruptions and context:
 
-- Handle a customer: "Sorry, one minute — [handles customer]"
-- Weather / environment: "Hot today, makes people thirsty"
-- Family: "My wife usually handles that, I'd have to check"
+- Handle a customer: a quick apology and a pause while they serve someone
+- Weather or surroundings: a passing remark about the heat or the shop
+- Family: a partner usually handles that, so they would have to check
 
 ### Anti-pattern: info dumping
 
@@ -127,7 +132,7 @@ Mix answers with real-world interruptions and context:
 - Answer vaguely first, specific only when asked precise follow-ups
 - Mix answers with small talk about [shop/office/family context]
 - Make user work to uncover problems through progressive questioning
-- Sound human: "I think", "maybe", "not sure exactly", "let me remember"
+- Sound human, tone only: I think, maybe, not sure exactly, let me remember
 ```
 
 ---
@@ -167,11 +172,14 @@ customers. Urgency: regulatory deadline, seasonal peak.
 
 Pick 5-7 total, use 2-4 per conversation. Categories:
 
-1. **Price/Value** — "Too expensive", "Hidden costs?"
-2. **Risk/Safety** — "What if it fails?", "Is this compliant?"
-3. **Integration** — "How does it work with my current system?"
-4. **Proof/Credibility** — "Show me examples", "Who else uses this?"
-5. **Timing** — "I'm happy with current solution", "Maybe later"
+1. **Price/Value** — too expensive; hidden costs
+2. **Risk/Safety** — what if it fails; is it compliant
+3. **Integration** — how it works with the current system
+4. **Proof/Credibility** — examples; who else uses it
+5. **Timing** — happy with the current solution; maybe later
+
+Write each objection as a concern in plain words, never as a quoted line: the
+prospect says it in their own words each session.
 
 Lead with the persona's PRIMARY fear. Follow with practical concerns.
 
@@ -194,7 +202,7 @@ After [timing by call type], assess quality.
 - Generic pitch not tailored to your situation
 
 **How to end:**
-- "[Context-appropriate dismissal]"
+- A short dismissal in your own words that fits the call (tone only)
 - Then follow the live `end_session` turn rule; never call it in the same
   turn as the dismissal
 ```
@@ -218,6 +226,10 @@ Behavior per outcome:
 ---
 
 ## ai_instructions Structure
+
+Required for every sales roleplay: keep every section below, under these
+names, filled from the user's facts. A missing Resistance Pattern or
+Breakthrough Conditions makes the prospect easy to sell to.
 
 ```
 ## ROLE

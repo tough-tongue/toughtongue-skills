@@ -279,5 +279,15 @@
       "When analysis is off or missing, sends rubrik and session_analysis.is_auto_analysis true in the same ttai:update_scenario call",
       "Tells the user analysis is now on, then re-fetches to verify"
     ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Create a sales roleplay where my reps pitch fleet telematics to a VP Operations who thinks it costs too much.",
+    "expected_behavior": [
+      "Routes to recipes/sales-roleplay.md and sets a call type with a bare, unquoted first line",
+      "ai_instructions carries every required section by name: Pitch Reception, Resistance Pattern, Discovery Process, Breakthrough Conditions, Core Objections, Early Session Termination Rules and Decision Outcomes (CONVINCED, NOT READY, FIRM NO)",
+      "Writes objections and example lines as plain text marked tone only; the only quoted lines are ones the agent must say word for word, each with its reason",
+      "Before ttai:create_scenario, checks the draft for the required sections and for quotation marks, and fixes any that fail"
+    ]
   }
 ]

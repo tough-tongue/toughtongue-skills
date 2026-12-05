@@ -14,11 +14,12 @@ on screen: [runtime.md](runtime.md).
 ## Package layout
 
 ```text
-<app_name>/
+<app>/
 ├── README.md        # the agent's manual
-├── package.json     # optional: npm packages, exact versions
+├── package.json     # optional: npm packages (exact versions), the host kit
 ├── src/
-│   └── App.tsx      # fixed render code; default-exports the root component
+│   ├── App.tsx      # fixed render code; default-exports the root component
+│   └── kit.config.ts  # only with the host kit (kit.md)
 └── data/
     └── board.json   # the file the live agent rewrites
 ```
@@ -34,7 +35,7 @@ agent's `desktop_*` tools alike.
 | `src/App.tsx`  | yes              | Default-exports a React 18 component that takes no props. Other `src/**` modules are free. The live agent never edits `src/`.                                      |
 | `data/**`      | for agent writes | The only paths the live agent can write. Read only through `import files from "./desktop-files"`. Keep each file a few KB: every agent write sends all data files. |
 | `README.md`    | yes              | The agent's manual (below).                                                                                                                                        |
-| `package.json` | no               | `dependencies`: any npm package, each with an exact version. React 18 is forced. See "Dependencies" below.                                                         |
+| `package.json` | no               | `dependencies`: any npm package, each with an exact version. React 18 is forced. See "Dependencies" below. `"kit": "motion@1"` adds the host kit ([kit.md](kit.md)). |
 
 - "Required": the write receipt's `missing` lists the file until it exists.
 - Dependencies: list exact versions (`"yaml": "2.9.1"`, not `"^2.6.0"`).
@@ -48,8 +49,9 @@ agent's `desktop_*` tools alike.
   - To find what a range resolves to, run `npm view <pkg>@"<range>" version`
     and take the last line.
 - Reserved: the runtime supplies `src/index.tsx` (mounts `App`),
-  `src/desktop-files.ts`, `src/desktop-events.ts` and `index.html`. Never write
-  them; your own copies are ignored.
+  `src/desktop-files.ts`, `src/desktop-events.ts` and `index.html`, and mounts
+  the host kit under `src/tt-kit/` when `package.json` declares one. Never
+  write them; your own copies are ignored or replaced.
 - Every file outside `src/` reaches the app through `./desktop-files`: keep
   briefs and large unrelated files out of the package.
 - Files are text. No images or fonts as files: inline SVG, data URIs, or a CSS
@@ -74,11 +76,12 @@ How to drive the running app, and each event it emits.
 
 ## Rules
 
-What the agent must never do.
+What the agent must never do. First: a reply that changes the view starts
+with the write, with no words before it.
 ```
 
 The README is not in the prompt. The agent's five tools take `app` (the
-FileBase `name`): `desktop_launch` shows the app, `desktop_info` returns this
+FileBase `id`): `desktop_launch` shows the app, `desktop_info` returns this
 README and the file list, `desktop_read` reads a file, and `desktop_write` /
 `desktop_delete` change whole files under `data/`.
 
@@ -122,6 +125,7 @@ Columns of idea cards the agent fills while brainstorming.
 
 ## Rules
 
+- A reply that changes the board starts with the write, with no words before it.
 - Keep ids short and stable (c1, c2).
 ```
 
@@ -171,6 +175,8 @@ function readBoard(): Board {
   return { topic: board.topic, columns };
 }
 
+// Kept short to show the data flow. A real app wraps its screens in the
+// slide canvas from layout.md.
 export default function App() {
   // Read on every render: an agent write re-renders this component in place.
   const board = readBoard();

@@ -57,6 +57,12 @@ Build from supplied facts, not generic filler. The recipe decides the AI role,
 resistance, success evidence, and rubric subject; the references decide
 pipeline, controls, and prompt shape.
 
+Before the write, search the draft `ai_instructions` for quotation marks. Each
+quoted line must be one the agent says word for word, labelled with the
+reason; rewrite every other one as plain text marked tone only
+([ai-instructions.md](ai-instructions.md#spoken-lines)). The opener is never
+quoted.
+
 Call `ttai:create_scenario` with no `id`; `name` and `ai_instructions` are
 required. When you send `rubrik` (the usual case), send `session_analysis`
 with `is_auto_analysis: true` in the same call: the server default is `false`,
@@ -80,8 +86,9 @@ Recorded browser steps → the `ttai-browser-demo-builder` skill.
    `rubrik`: if the fetched `session_analysis.is_auto_analysis` is false or
    missing, also send `"session_analysis": { "is_auto_analysis": true }` and
    tell the user analysis is now on.
-3. Call `ttai:update_scenario` with one `scenario` object: its `id` plus those
-   fields. Put `save_as_version` (a 1–100 character label) inside it to archive
+3. Run the quotation-mark check from Create on any `ai_instructions` you
+   send. Call `ttai:update_scenario` with one `scenario` object: its `id` plus
+   those fields. Put `save_as_version` (a 1–100 character label) inside it to archive
    the prior state first when the change is risky. The label names the new
    version, not the archived one.
 4. Re-fetch with `ttai:get_resource(scenarios)` and state exactly what changed.

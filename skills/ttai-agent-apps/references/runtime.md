@@ -9,6 +9,7 @@ the app and the live agent, and how to debug it.
 - How updates reach the screen
 - App events
 - Render surface
+- Timing with the voice
 - Input
 - Checking it runs
 
@@ -38,7 +39,7 @@ the app and the live agent, and how to debug it.
 | The agent launches another app, then this one again | The app boots again                        | Reset                                 |
 
 - View state that must outlive a rebuild or a relaunch goes in
-  `sessionStorage` under an app-prefixed key (`<app_name>:step`). Wrap every
+  `sessionStorage` under an app-prefixed key (`<app_id>:step`). Wrap every
   access in `try`/`catch`: storage can throw, and apps share it.
 - Start an entry animation only when the data really changed (compare with the
   previous value), so a rewrite of the same state plays nothing.
@@ -67,19 +68,25 @@ at run time: never write it. The worked example in
 
 - A sandboxed, cross-origin iframe. No host CSS, theme, or fonts reach it.
   Paint `html, body, #root` yourself and reset `body { margin: 0 }`.
-- Pick one palette. Do not follow `prefers-color-scheme`: it tracks the
-  operating system, not the app's theme toggle.
 - React 18. No Tailwind and no PostCSS: use inline styles or one CSS string
   rendered in a `<style>` element. Load web fonts with a CSS `@import` as the
   first rule of that style.
 - The app fills the pane flush. Draw no outer card or radius around it.
-- Reflow, never scale. The pane is about 390 px wide on a phone and 790 px on a
-  laptop, and the learner can drag it wider. Use CSS flow and `clamp()`, not a
-  fixed canvas scaled to fit.
-- Each agent write shows a brief notice in the top-right corner. Keep anything
-  the learner must read right after a write out of that corner.
+- Lay it out like a slide: one fixed canvas scaled to fit the pane, centred,
+  with gaps above and below; it never scrolls. Follow `prefers-color-scheme`
+  for light and dark. Canvas code, the host's overlays and the slide grammar:
+  [layout.md](layout.md).
 - Links need `target="_blank"`. Fullscreen is unavailable. Autoplay audio is
   blocked: default to no sound.
+
+## Timing with the voice
+
+- The agent changes the screen with `desktop_write`. A reply that moves on
+  must start with that write, with no words before it; say so in README
+  `## Rules`.
+- Cascade models follow that rule well. Speech-to-speech realtime models often
+  write one reply late, whatever the wording, so the voice runs a step ahead of
+  the screen. For screen-led Scenarios, pick a cascade model.
 
 ## Input
 
@@ -99,6 +106,6 @@ at run time: never write it. The worked example in
   - `emit`: why an emit was dropped.
 - The write receipt's `warning` is advisory; `missing` lists files still to
   add.
-- One app per name: the Scenario's attached app, then your own (org or
-  personal), then a public or featured one. A name that resolves to nothing
-  shows a "Some apps could not load" notice.
+- A Scenario attaches apps by FileBase id. An attached id that cannot load (a
+  deleted app, or one the Scenario's workspace cannot read) is reported to the
+  learner, never silently skipped.

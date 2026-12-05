@@ -88,6 +88,23 @@ Then branches. What must never be skipped. One question per turn.
 When to call `end_session` (and any other enabled tools). Timing rules —
 without them the agent never hangs up or hangs up mid-sentence.
 
+**Screen first.** When a tool changes what the user sees (a slide, an app
+view, the next step on screen), the reply that moves on starts with that tool
+call, with no words before it; one short line on the last answer and the next
+question come after the call. An agent that opens with a comment on the last
+answer often skips or delays the call, so the voice runs a step ahead of the
+screen.
+
+- State the rule once, near the top of `ai_instructions`: a new step opens
+  with the show call, with no words before it.
+- Write each step call first: show slide 3, then ask; never ask, then show.
+- If the user says the screen is blank or unchanged, show it again; never say
+  it is already showing.
+- Test it: read transcripts for a step's question spoken while the screen
+  still shows the step before. Cascade models follow this rule well. A
+  realtime speech model can keep lagging whatever the wording; then choose a
+  cascade model for screen-led Scenarios rather than adding more rules.
+
 ## GUARDRAILS
 Never reveal you are an AI unless asked. Never speak tool names. Never
 invent facts that contradict CONTEXT.

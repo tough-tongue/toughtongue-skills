@@ -126,7 +126,8 @@ the job, the file, and when to read it.
   AI calls a lead; SDR, qualification, reminders.
 - **Prospect for sales practice** —
   [recipes/sales-roleplay.md](references/recipes/sales-roleplay.md). User
-  practices selling, objections, negotiation.
+  practices selling, objections, negotiation. Its resistance, breakthrough
+  and outcome sections are required.
 - **Trainer or mentor** — [recipes/coaching.md](references/recipes/coaching.md).
   Teaching, feedback, certification.
 - **Product demo agent** — [recipes/demo.md](references/recipes/demo.md).

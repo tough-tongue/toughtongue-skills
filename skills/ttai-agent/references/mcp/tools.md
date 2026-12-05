@@ -31,7 +31,7 @@ keeps its own tools because risk hints are per tool.
 | Read a schema    | `ttai:get_schema` (`"scenario"`)                         |
 | Scenarios        | `ttai:create_scenario`, `ttai:update_scenario`           |
 | Sessions         | `ttai:analyze_session`, `ttai:set_user_metadata`         |
-| FileBases        | `ttai:create_filebase`, `ttai:write_filebase`                |
+| FileBases        | `ttai:create_filebase`, `ttai:remix_filebase`, `ttai:write_filebase` |
 | Bots             | `ttai:schedule_bot`, `ttai:cancel_bot` (meeting and phone) |
 | Access           | `ttai:create_token`, `ttai:authenticate_browser`         |
 
@@ -182,27 +182,34 @@ even when a client hides them.
 A FileBase is a folder of files with a `kind`: `app` (an Agent Desktop app) or
 `knowledge` (plain files an agent reads). Read them as type `filebases`.
 
-- `ttai:create_filebase(kind: app | knowledge, name, title, description?, visibility?, storage?)`
-  → an empty FileBase in the current org or personal space. `name` is a slug,
-  fixed at create, unique per space. An app requires `storage`: `cdn` (fast)
-  or `private` (files never fetchable by link). Knowledge omits it.
+- `ttai:create_filebase(kind: app | knowledge, title, description?, visibility?)`
+  → an empty FileBase in the current org or personal space. Its `id` is how
+  you reference it everywhere; `title` is a label. Leave `storage` out.
+- Templates: list rows with `template: true` are public, read-only apps to
+  start from. `ttai:remix_filebase(id)` copies any readable FileBase into the
+  workspace under a new `id`.
 - Access: an org FileBase is visible to every member; its creator and role
   EDIT+ edit it. `visibility: "private"` keeps it to its creator; set it at
   create (no MCP tool changes it). Featured FileBases are read-only (`403`).
   List rows carry `visibility`, `featured`, `org_id` and `editable`; check
   `editable` before writing.
-- `ttai:write_filebase(id, files, delete)` → whole-file upserts by relative path
-  (no leading `/`), then deletes. The receipt has `kind`, `written`,
-  `deleted`, `files` (the tree after), `revision`, an advisory `warning`, and
-  `missing`: convention files still to add. Write the entry file in the first
-  call: `README.md` for an app, `index.md` for knowledge.
+- `ttai:write_filebase(id, …)` by relative path (no leading `/`): `files`
+  (path → full text, for new files without a shell), `edits` (`[{path, old,
+  new}]`, `old` matching once, for a small change), `upload` (paths on disk →
+  a ticket whose `script` you run, then `commit: upload_id`), and `delete`.
+  They combine in one call; a path appears once. The receipt has `kind`,
+  `written`, `deleted`, `files` (the tree after), `revision`, an advisory
+  `warning`, and `missing`: convention files still to add. Write the entry
+  file in the first call: `README.md` for an app, `index.md` for knowledge.
 - List: `list_resources(filebases, filters: {kind}, query?)`. Read before
   rewriting: `get_resource(filebases, id, paths: [...])` (≤ 20 files) returns
   `{filebase, files}`.
 - Apps: `README.md` (the agent's manual), `src/App.tsx`, and `data/**` the
   live agent rewrites; no `spec.json`. Results carry `view_url`, the preview
-  page. Attach with the Scenario's `agent_desktop` tool. The ttai-agent-apps
-  skill covers building, checking, and attaching apps.
+  page. Attach by id:
+  `tools_config.tools.agent_desktop.tool_settings.app_ids: ["<filebase id>"]`
+  (the old `apps` name map is refused). The ttai-agent-apps skill covers
+  building, checking, and attaching apps.
 
 ### Knowledge FileBases
 

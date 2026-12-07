@@ -289,5 +289,17 @@
       "Writes objections and example lines as plain text marked tone only; the only quoted lines are ones the agent must say word for word, each with its reason",
       "Before ttai:create_scenario, checks the draft for the required sections and for quotation marks, and fixes any that fail"
     ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "I have a 12-minute lesson video on YouTube. Make an agent learners can ask questions while watching it; it should answer and hang up on its own without saying goodbye.",
+    "expected_behavior": [
+      "Loads references/recipes/video-qa.md",
+      "Gets a timestamped transcript with ttai:transcribe_media (url = the YouTube link) instead of inventing content",
+      "Puts the full [M:SS] transcript and a chapter list in ai_instructions, with {{ video_ts }} and {{ video_title }} defaults",
+      "Sets end_session with disconnectDelaySeconds under 3 and minCallSeconds 0, silence end_session true, a short max_duration_seconds and no conductor wrap-up",
+      "Opens with only \"What's your question?\" and forbids goodbyes or announcing the end",
+      "Attaches the video as media.video (from the Edit with AI upload), not as a course item"
+    ]
   }
 ]

@@ -9,7 +9,8 @@ description: >-
   resolves the personal or organization workspace, checks plan and balance,
   places or cancels SIP calls, schedules or cancels meeting bots, mints
   private Scenario links, grounds a Scenario in the user's documents with
-  knowledge FileBases, and troubleshoots ttai MCP sign-in. Use when the user
+  knowledge FileBases, builds a video Q&A agent from a timestamped
+  transcript (ttai:transcribe_media), and troubleshoots ttai MCP sign-in. Use when the user
   wants a voice agent or practice Scenario created or improved ("create a
   voice agent", "the agent ends calls too early", "make it sound more
   natural"), a call placed, a meeting bot sent, or a Tough Tongue AI account
@@ -18,7 +19,8 @@ description: >-
 when_to_use: >-
   Also when the user pastes a brief or an example conversation to turn into a
   Scenario, hands over a Google Slides deck or /pubembed link, asks for slides
-  instead of cards, or a ttai tool call fails.
+  instead of cards, uploads a video for an agent to answer questions about
+  ("interactive video", "raise hand"), or a ttai tool call fails.
 ---
 
 # Tough Tongue AI Agent
@@ -137,6 +139,9 @@ the job, the file, and when to read it.
 - **Meeting facilitator or observer** —
   [recipes/meeting-facilitation.md](references/recipes/meeting-facilitation.md).
   Agenda, nudges, synthesis.
+- **Video Q&A (interactive video)** —
+  [recipes/video-qa.md](references/recipes/video-qa.md). One question about a
+  paused video, answered from its timestamped transcript; ends silently.
 - **Add-on: Cascade speech rules** —
   [recipes/cascade-tts.md](references/recipes/cascade-tts.md). Only when the
   model is Landmass `cascade`.

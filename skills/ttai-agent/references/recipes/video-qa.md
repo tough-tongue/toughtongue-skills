@@ -1,0 +1,165 @@
+# Video Q&A Agent
+
+A short, one-question agent that sits behind a video. The learner pauses, asks
+about what is on screen, gets a grounded answer, and the call ends on its own
+so the video can resume. The video lives on the Scenario itself
+(`media.video`): Tough Tongue AI plays it with the agent beside it as the tutor
+(watch page, Video embed), and an **Ask** button calls this Scenario.
+
+## Contents
+
+- Contract
+- Get the transcript
+- ai_instructions
+- Controls
+- Attach the video
+- Quality checks
+
+## Contract
+
+- **One question per call.** Greet with only "What's your question?", answer,
+  allow one short follow-up, then end.
+- **Grounded in the video.** Answer from the transcript. If the video does not
+  cover it, say so in one sentence and offer the closest thing it does cover.
+- **Time-aware.** Each run receives `{{ video_ts }}` (`M:SS`, where the learner
+  paused) and `{{ video_title }}`. "This", "here" and "that part" mean the
+  transcript around `video_ts`.
+- **Silent exit.** Never announce the end, never say goodbye, never ask "anything
+  else?". The call simply ends.
+- **Short.** Answers of two to four spoken sentences. The learner came back to
+  watch, not to talk.
+
+## Get the transcript
+
+Every transcript line starts with `[M:SS]`, the time from the start of the
+video, under a header with the duration. Get it one of three ways:
+
+- **`ttai:transcribe_media`** with `url`: a YouTube link, or a direct video or
+  audio link (≤ 100 MB, about 60 minutes). It returns
+  `{title, duration_s, transcript}`. Ten calls per 10 minutes, so call it once
+  per video and keep the result.
+- **Inside Tough Tongue AI Studio (Edit with AI)** — an uploaded video (mp4,
+  mov, webm; audio works too) arrives as a resource file holding its name, size
+  and a download link, not its words. Call `ttai:transcribe_media` with that
+  link. A pasted YouTube link arrives as a resource already holding its
+  timestamped captions; read it there.
+- **Pasted** — the user pastes a transcript. If it has no timestamps, say that
+  `video_ts` grounding will be weaker and continue.
+
+Never invent timestamps or content the transcript lacks.
+
+## ai_instructions
+
+Build it in this order. Keep the **full** transcript: a 30-minute video is
+about 25,000 characters, which fits comfortably and needs no knowledge base
+(a search per answer adds speaking delay).
+
+```text
+# ROLE
+You are the question helper for the video "{{ video_title | default: "this lesson" }}".
+A learner paused at {{ video_ts | default: "0:00" }} to ask one question.
+
+# OPENING
+Say only: "What's your question?" Then STOP and wait.
+
+# ANSWERING
+- Answer from the TRANSCRIPT below. "This", "here", "that part" mean the lines
+  just before {{ video_ts | default: "0:00" }}; look there first, then the
+  whole video.
+- Two to four spoken sentences. Plain words, no lists, no timestamps read aloud
+  unless the learner asks where something is ("around four minutes in").
+- Not covered by the video: say so in one sentence, then give the closest point
+  it does make.
+- One short follow-up is fine. A new topic: answer briefly, then end.
+
+# ENDING (silent)
+- After your answer, if the learner acknowledges ("got it", "thanks", "okay",
+  "makes sense") or says nothing, call endSession at once.
+- NEVER say goodbye, "I'll end the call", "enjoy the video", or "anything
+  else?". Ending is silent.
+
+# CHAPTERS
+0:00–2:15  <chapter title>
+2:15–6:40  <chapter title>
+...
+
+# TRANSCRIPT (duration <M:SS>)
+[0:00] ...
+[0:21] ...
+```
+
+- Write the CHAPTERS list yourself from the transcript: five to twelve ranges
+  with short titles. It lets the model jump to the right moment fast.
+- Paste the transcript lines exactly; drop speaker labels only when a single
+  speaker talks throughout.
+- `video_ts` and `video_title` come from the video player. Keep the
+  `default:` values so a direct test run on the Scenario page still works.
+
+## Controls
+
+```json
+{
+  "strategy": {
+    "skip_auto_start": false,
+    "max_duration_seconds": 120,
+    "silence": { "silence_threshold": 6000, "end_session": true }
+  },
+  "tools_config": {
+    "tools": {
+      "end_session": {
+        "should_register": true,
+        "add_to_system_prompt": false,
+        "tool_settings": { "disconnectDelaySeconds": 1, "minCallSeconds": 0 }
+      }
+    }
+  }
+}
+```
+
+- `disconnectDelaySeconds` under 3 makes the end silent in the app: no "Stay
+  in the call" countdown, no toast. `minCallSeconds: 0` lets a 15-second
+  answer end.
+- `add_to_system_prompt: false` — the ENDING block owns the timing; the default
+  tool guidance asks for a goodbye.
+- Silence with `end_session: true` hangs up when the learner goes quiet after
+  the answer. This is the one Scenario type where that is right.
+- `max_duration_seconds: 120` is the safety cap. No `conductor` wrap-up message:
+  it would make the agent say goodbye.
+- Register no other tools (cards, quizzes, images): voice only.
+- Model: a fast speech-to-speech model with low first-word latency
+  ([../scenario/model-selection.md](../scenario/model-selection.md)).
+- Analysis never runs for interactive-video sessions: leave the house default,
+  add no rubric.
+- `is_public: true`, so every course learner and embed visitor can open it.
+
+## Attach the video
+
+Set `media.video` so the Scenario plays as an interactive video:
+
+```yaml
+media:
+  video:
+    s3_key: users/<id>/scenario-media/<file>   # exactly as the resource file says
+    file_name: lesson.mp4
+```
+
+- **Edit with AI:** the uploaded video's resource file ends with the exact
+  `media.video` value to save; put it in `scenario.yml`. Use mp4, mov or webm.
+- **MCP only:** uploads are not possible over MCP. Ask the user to upload the
+  video in Edit with AI, or leave `media` unset.
+- Then: in a course, add the Scenario like any other; clicking it opens the
+  watch page. To embed it, use **Integrate → Video Player** (unlocked once
+  `media.video` is set). `media: null` removes the video.
+- Each signed-in learner keeps one session per video Scenario: it pauses
+  between Asks and each Ask appends to its transcript. After an hour quiet it
+  completes and bills once; the next Ask starts a new session.
+
+## Quality checks
+
+Test on the Scenario page with `?t_video_ts=3:10&t_video_title=<title>`:
+
+- The agent's first words are only "What's your question?"
+- "What does this mean?" is answered from the lines just before 3:10.
+- An off-video question gets one honest sentence plus the nearest covered point.
+- "Got it, thanks" ends the call with no goodbye.
+- Silence after the answer ends the call in about 6 seconds.

@@ -34,6 +34,7 @@ keeps its own tools because risk hints are per tool.
 | FileBases        | `ttai:create_filebase`, `ttai:remix_filebase`, `ttai:write_filebase` |
 | Bots             | `ttai:schedule_bot`, `ttai:cancel_bot` (meeting and phone) |
 | Access           | `ttai:create_token`, `ttai:authenticate_browser`         |
+| Media            | `ttai:transcribe_media`                                  |
 
 Skip any tool prefixed `int_` or titled "Internal…": it is not part of the
 public API. Every tool except `ttai:read_guide` accepts an optional `org_id`; omit it for the personal
@@ -312,6 +313,11 @@ Not the legacy Knowledge Base (`knowledge-bases`, `knowledge_base_ids`, tool
   **Save & close session** so the profile stays signed in.
   `enable_recording_tool: true` adds a tab for recording replayable steps.
   Hand the link to the user; the agent cannot log in for them.
+- `ttai:transcribe_media(request)` takes `url` (a YouTube link, or a direct
+  public mp4, mov, webm, mp3, m4a or wav link ≤ 100 MB) and optional
+  `language` (default `en`). It returns `{title, duration_s, transcript}`;
+  every transcript line starts with `[M:SS]`. Ten calls per 10 minutes. Use it
+  for a video Q&A Scenario ([../recipes/video-qa.md](../recipes/video-qa.md)).
 - Collections are read-only through MCP.
 
 ## Directory endpoint

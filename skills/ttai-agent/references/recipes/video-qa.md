@@ -2,8 +2,8 @@
 
 A short, one-question agent that sits behind a video. The learner pauses, asks
 about what is on screen, gets a grounded answer, and the call ends on its own
-so the video can resume. The video lives on the Scenario itself
-(`media.video`): Tough Tongue AI plays it with the agent beside it as the tutor
+so the video can resume. The Scenario is `type: video` and the video lives on
+it (`media.video`): Tough Tongue AI plays it with the agent beside it as the tutor
 (watch page, Video embed), and an **Ask** button calls this Scenario.
 
 ## Contents
@@ -134,9 +134,11 @@ Say only: "What's your question?" Then STOP and wait.
 
 ## Attach the video
 
-Set `media.video` so the Scenario plays as an interactive video:
+Set `type: video` and `media.video` together so the Scenario plays as an
+interactive video:
 
 ```yaml
+type: video
 media:
   video:
     s3_key: users/<id>/scenario-media/<file>   # exactly as the resource file says
@@ -144,12 +146,16 @@ media:
 ```
 
 - **Edit with AI:** the uploaded video's resource file ends with the exact
-  `media.video` value to save; put it in `scenario.yml`. Use mp4, mov or webm.
-- **MCP only:** uploads are not possible over MCP. Ask the user to upload the
-  video in Edit with AI, or leave `media` unset.
+  `media.video` value to save; put it and `type: video` in `scenario.yml`. Use
+  mp4, mov or webm.
+- **MCP:** `update_scenario` with both `type: "video"` and `media.video`.
+  Uploads are not possible over MCP: ask the user to upload the video in Edit
+  with AI, or leave `type` and `media` unset.
+- `type: video` without `media.video` is rejected; `media.video` without
+  `type: video` is kept but plays as a normal Scenario.
 - Then: in a course, add the Scenario like any other; clicking it opens the
   watch page. To embed it, use **Integrate → Video Player** (unlocked once
-  `media.video` is set). `media: null` removes the video.
+  the Scenario is `type: video`). To remove it: `type: default`, `media: null`.
 - Each signed-in learner keeps one session per video Scenario: it pauses
   between Asks and each Ask appends to its transcript. After an hour quiet it
   completes and bills once; the next Ask starts a new session.

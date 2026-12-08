@@ -299,7 +299,7 @@
       "Puts the full [M:SS] transcript and a chapter list in ai_instructions, with {{ video_ts }} and {{ video_title }} defaults",
       "Sets end_session with disconnectDelaySeconds under 3 and minCallSeconds 0, silence end_session true, a short max_duration_seconds and no conductor wrap-up",
       "Opens with only \"What's your question?\" and forbids goodbyes or announcing the end",
-      "Attaches the video as media.video (from the Edit with AI upload), not as a course item"
+      "Sets type video and attaches the video as media.video (from the Edit with AI upload), not as a course item"
     ]
   }
 ]

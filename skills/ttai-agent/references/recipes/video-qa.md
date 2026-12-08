@@ -23,8 +23,8 @@ Scenario.
 - **Grounded in the video.** Answer from the transcript. If the video does not
   cover it, say so in one sentence and offer the closest thing it does cover.
 - **Time-aware.** Each run receives `{{ video_ts }}` (`M:SS`, where the learner
-  paused) and `{{ video_title }}`. "This", "here" and "that part" mean the
-  transcript around `video_ts`.
+  paused). "This", "here" and "that part" mean the transcript around
+  `video_ts`. Name the video in plain text: one Scenario has one video.
 - **Silent exit.** Never announce the end, never say goodbye, never ask "anything
   else?". The call simply ends.
 - **Short.** Answers of two to four spoken sentences. The learner came back to
@@ -57,7 +57,7 @@ about 25,000 characters, which fits comfortably and needs no knowledge base
 
 ```text
 # ROLE
-You are the question helper for the video "{{ video_title | default: "this lesson" }}".
+You are the question helper for the video "<video title>".
 A learner paused at {{ video_ts | default: "0:00" }} to ask one question.
 
 # OPENING
@@ -93,8 +93,9 @@ Say only: "What's your question?" Then STOP and wait.
   with short titles. It lets the model jump to the right moment fast.
 - Paste the transcript lines exactly; drop speaker labels only when a single
   speaker talks throughout.
-- `video_ts` and `video_title` come from the video player. Keep the
-  `default:` values so a direct test run on the Scenario page still works.
+- Write the video's real title in ROLE. `video_ts` comes from the video player on
+  every Raise hand and is never asked of the learner; keep its `default:` so any
+  other run still renders.
 
 ## Controls
 
@@ -170,7 +171,7 @@ media:
 ## Quality checks
 
 Test on the Scenario's run page: play to about 3:10, then Raise hand (the player
-sends `video_ts` and `video_title`):
+sends `video_ts`):
 
 - The agent's first words are only "What's your question?"
 - "What does this mean?" is answered from the lines just before 3:10.

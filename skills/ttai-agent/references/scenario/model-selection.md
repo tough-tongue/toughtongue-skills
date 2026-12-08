@@ -117,6 +117,7 @@ Starting defaults:
 | ----------------- | ----------------------------- | -------- |
 | Cold call / SDR   | Landmass `cascade` + Cartesia | Cascade  |
 | Sales roleplay    | Galaxy `medium-stable`        | Realtime |
+| Video Q&A         | Galaxy `medium-super`         | Realtime |
 | Coaching          | Ocean `medium-stable`         | Realtime |
 | Demo — browser    | Ocean `medium-stable`         | Realtime |
 | Demo — slides     | Landmass `cascade` + Cartesia | Cascade  |

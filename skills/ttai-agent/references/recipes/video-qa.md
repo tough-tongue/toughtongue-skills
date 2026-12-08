@@ -126,7 +126,9 @@ Say only: "What's your question?" Then STOP and wait.
 - `max_duration_seconds: 120` is the safety cap. No `conductor` wrap-up message:
   it would make the agent say goodbye.
 - Register no other tools (cards, quizzes, images): voice only.
-- Model: a fast speech-to-speech model with low first-word latency
+- Model: Galaxy Super by default, the low-latency realtime model
+  (`{"provider": "Galaxy", "model": "medium-super"}` in `ai_model_config`; no
+  `tts_*` / `llm_*` / `stt_*`). Change it only when the user asks
   ([../scenario/model-selection.md](../scenario/model-selection.md)).
 - Analysis never runs for interactive-video sessions: leave the house default,
   add no rubric.

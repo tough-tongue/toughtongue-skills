@@ -4,7 +4,8 @@ A short, one-question agent that sits behind a video. The learner pauses, asks
 about what is on screen, gets a grounded answer, and the call ends on its own
 so the video can resume. The Scenario is `type: video` and the video lives on
 it (`media.video`): Tough Tongue AI plays it with the agent beside it as the tutor
-(watch page, Video embed), and an **Ask** button calls this Scenario.
+(the Scenario's run page, a course, the Video embed), and **Raise hand** calls this
+Scenario.
 
 ## Contents
 
@@ -143,7 +144,7 @@ interactive video:
 type: video
 media:
   video:
-    s3_key: users/<id>/scenario-media/<file>   # exactly as the resource file says
+    s3_key: scenario-media/<user_id>/<file>   # exactly as the resource file says
     file_name: lesson.mp4
 ```
 
@@ -155,16 +156,21 @@ media:
   with AI, or leave `type` and `media` unset.
 - `type: video` without `media.video` is rejected; `media.video` without
   `type: video` is kept but plays as a normal Scenario.
-- Then: in a course, add the Scenario like any other; clicking it opens the
-  watch page. To embed it, use **Integrate → Video Player** (unlocked once
-  the Scenario is `type: video`). To remove it: `type: default`, `media: null`.
+- Then: run it like any Scenario; the run page shows the tutor on the left and
+  the video on the right. In a course, add it like any other: its row reads
+  **Watch** and opens it in the course player. To embed it, use
+  **Integrate → Video Player** (unlocked once the Scenario is `type: video`).
+  To remove it: `type: default`, `media: null`.
 - Each signed-in learner keeps one session per video Scenario: it pauses
   between Asks and each Ask appends to its transcript. After an hour quiet it
   completes and bills once; the next Ask starts a new session.
+- The video streams from a public CDN link (hard to guess, never expires), so
+  only attach videos that may be public.
 
 ## Quality checks
 
-Test on the Scenario page with `?t_video_ts=3:10&t_video_title=<title>`:
+Test on the Scenario's run page: play to about 3:10, then Raise hand (the player
+sends `video_ts` and `video_title`):
 
 - The agent's first words are only "What's your question?"
 - "What does this mean?" is answered from the lines just before 3:10.

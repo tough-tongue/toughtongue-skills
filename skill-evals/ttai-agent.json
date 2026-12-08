@@ -296,7 +296,7 @@
     "expected_behavior": [
       "Loads references/recipes/video-qa.md",
       "Gets a timestamped transcript with ttai:transcribe_media (url = the YouTube link) instead of inventing content",
-      "Puts the full [M:SS] transcript and a chapter list in ai_instructions, with {{ video_ts }} and {{ video_title }} defaults",
+      "Puts the full [M:SS] transcript and a chapter list in ai_instructions, with the video named in plain text and {{ video_ts }} (with a default)",
       "Sets end_session with disconnectDelaySeconds under 3 and minCallSeconds 0, silence end_session true, a short max_duration_seconds and no conductor wrap-up",
       "Opens with only \"What's your question?\" and forbids goodbyes or announcing the end",
       "Stamps ai_model_config as Galaxy medium-super (Galaxy Super) with no tts/llm/stt fields",

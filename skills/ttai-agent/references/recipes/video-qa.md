@@ -155,6 +155,9 @@ media:
 - **MCP:** `update_scenario` with both `type: "video"` and `media.video`.
   Uploads are not possible over MCP: ask the user to upload the video in Edit
   with AI, or leave `type` and `media` unset.
+- Sounds: every Raise hand starts and ends a call, so use the minimal sound. Set
+  `appearance.start_sound: click` and `appearance.end_sound: click`; unset keeps the
+  countdown and end blip.
 - `type: video` without `media.video` is rejected; `media.video` without
   `type: video` is kept but plays as a normal Scenario.
 - Then: run it like any Scenario; the run page shows the tutor on the left and

@@ -126,6 +126,8 @@ retired `prefix`.
   zh-CN pl-PL ru-RU th-TH`.
   Match `transcribe_config.language` when set.
 - `start_sound`: `countdown_blip` (default), `ringtone`, `click`, `none`.
+- `end_sound`: the same four values; plays when the call ends. Unset: the classic
+  end blip (`countdown_blip` here means that blip).
 
 Faces come from `ttai:list_resources` with resource type `avatar` (`type`
 `static` default, `hybrid`, or `live`); request `include_fields` `url` and

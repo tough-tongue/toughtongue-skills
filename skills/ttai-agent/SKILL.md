@@ -7,10 +7,10 @@ description: >-
   coaching). Writes ai_instructions, ai_model_config, strategy, tools_config,
   and rubrik through ttai:create_scenario and ttai:update_scenario. Also
   resolves the personal or organization workspace, checks plan and balance,
-  places or cancels SIP calls, schedules or cancels meeting bots, mints
-  private Scenario links, grounds a Scenario in the user's documents with
-  knowledge FileBases, builds a video Q&A agent from a timestamped
-  transcript (ttai:transcribe_media), and troubleshoots ttai MCP sign-in. Use when the user
+  places or cancels SIP calls, gives an agent its own phone number, schedules
+  or cancels meeting bots, mints private Scenario links, grounds a Scenario in
+  the user's documents with knowledge FileBases, builds a video Q&A agent from
+  a timestamped transcript (ttai:transcribe_media), and troubleshoots ttai MCP sign-in. Use when the user
   wants a voice agent or practice Scenario created or improved ("create a
   voice agent", "the agent ends calls too early", "make it sound more
   natural"), a call placed, a meeting bot sent, or a Tough Tongue AI account
@@ -90,7 +90,10 @@ the job, the file, and when to read it.
 - **Run a Scenario, read results** —
   [entities/scenario-engine.md](references/entities/scenario-engine.md). Web
   link, embed, SIP, meeting bot, calling campaigns (office hours, retries,
-  voicemail), session results.
+  callbacks, voicemail), session results.
+- **Give an agent a phone number** —
+  [mcp/tools.md](references/mcp/tools.md#phone-numbers). Search, buy, assign who
+  answers, release.
 
 ### Scenario authoring
 
@@ -178,7 +181,8 @@ Sibling skills:
   the whole `ai_model_config` are replaced, not merged: read, merge, write the
   full object.
 - Confirm the exact target (phone number, meeting URL, Scenario ID, audience)
-  before any call, bot, delete, share, or post-processing.
+  before any call, bot, delete, share, or post-processing. Buying a phone
+  number needs its own explicit yes, with the number and rent shown, every time.
 - Create Scenarios public: send `is_public: true`. Make one private only when
   the user asks to limit who can open it. Phone calls run private Scenarios
   too; a meeting bot runs a private one only with

@@ -32,9 +32,10 @@ your Tough Tongue AI voice agents.
   OAuth in your browser. The plugin reads no API keys, tokens, or environment
   variables, and its configs carry only that URL.
 - **What is sent.** Only what your agent passes to the `ttai` tools: Scenario
-  text, session queries, and the phone numbers, meeting links, transcripts, or
-  recording links you ask it to use. It all stays in your Tough Tongue AI
-  workspace under the [privacy policy](https://app.toughtongueai.com/privacy-policy/).
+  text, files you ask it to upload, session queries, and the phone numbers,
+  meeting links, transcripts, or recording links you ask it to use. It all stays
+  in your Tough Tongue AI workspace under the [privacy
+  policy](https://app.toughtongueai.com/privacy-policy/).
 
 ## Get started
 
@@ -117,7 +118,7 @@ Then try:
 ## Skills
 
 - [ttai-agent](skills/ttai-agent): create, edit, and refine Scenarios;
-  workspaces, calls, meeting bots, and sharing.
+  workspaces, phone numbers, calls, meeting bots, and sharing.
 - [ttai-session-analyst](skills/ttai-session-analyst): turn session scores and
   transcripts into team and coaching reports.
 - [ttai-browser-demo-builder](skills/ttai-browser-demo-builder): script browser
@@ -136,6 +137,8 @@ one directly, for example `/toughtongue:ttai-agent`.
   Enterprise Discovery Call sessions, as a 3-slide deck."_
 - **Improve an agent from real calls.** _"Find what went wrong in the 5
   lowest-scoring onboarding sessions and refine the scenario."_
+- **Give an agent a phone line.** _"Find a 415 number for our support agent, tell
+  me what it costs, and have the agent answer it."_
 - **Prep for a meeting.** _"I meet Sarah Chen from Acme in 30 minutes. Create a
   quick practice scenario."_
 - **Label calls for follow-up.** _"Tag yesterday's calls where the prospect

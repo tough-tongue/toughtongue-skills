@@ -380,7 +380,7 @@ didn't connect]
     }
   },
   "session_analysis": { "is_auto_analysis": true, "is_auto_submit": true },
-  "is_recording": true
+  "recording": { "type": "audio" }
 }
 ```
 

@@ -17,14 +17,18 @@ Each resource: what it is, then what MCP can do with it.
 
 - **Scenario** — one voice (or text) agent definition, versioned. MCP:
   `list_resources` / `get_resource` (types `scenarios`, `scenario-versions`);
-  `ttai:create_scenario` / `ttai:update_scenario`.
+  `ttai:create_scenario` / `ttai:update_scenario`;
+  `ttai:delete_scenario_version` for archives.
 - **Collection (course)** — ordered group of Scenarios. MCP: read only (type
   `collections`); create and edit in the web app.
-- **FileBase** — a folder of files: an Agent Desktop app (kind `app`) or
-  agentic knowledge (kind `knowledge`). MCP: type `filebases`;
-  `ttai:create_filebase` / `ttai:write_filebase`. Apps: the `ttai-agent-apps`
+- **FileBase** — a folder of files: an Agent Desktop app (kind `app`) or agentic
+  knowledge (kind `knowledge`). MCP: type `filebases`; `ttai:create_filebase` /
+  `ttai:remix_filebase` / `ttai:write_filebase`. Apps: the `ttai-agent-apps`
   skill. Knowledge: attach by ID in `knowledge_filebase_ids`; see
   [../mcp/tools.md](../mcp/tools.md#knowledge-filebases).
+- **Notebook** — markdown pages with revisions: the user's Private notebook, and
+  the notebooks a Scenario's Agentic Coach keeps. MCP: type `notebooks`;
+  `ttai:write_notebook`.
 
 ## Runs and results
 
@@ -38,8 +42,14 @@ How runs start: [scenario-engine.md](scenario-engine.md).
 
 ## Operational attachments
 
-- **SIP trunk** — customer-owned phone line, inbound or outbound. MCP:
+- **SIP trunk** — a phone line, inbound or outbound: the customer's own carrier,
+  or the one that comes with a bought number. MCP:
   `ttai:list_resources(sip-trunks)`.
+- **Phone number** — a US or Indian number rented from Tough Tongue AI; one public
+  Scenario answers it. MCP: types `phone-numbers` and `available-numbers`;
+  `ttai:buy_phone_number`, `ttai:assign_phone_number`,
+  `ttai:release_phone_number`
+  ([../mcp/tools.md](../mcp/tools.md#phone-numbers)).
 - **Bot** — a phone call (`kind: phone`: trunk + Scenario + E.164 numbers) or a
   meeting bot (`kind: meeting`: Google Meet, Zoom, or Teams). MCP: type `bots`;
   `ttai:schedule_bot`; `ttai:cancel_bot` before it starts.
@@ -55,11 +65,12 @@ How runs start: [scenario-engine.md](scenario-engine.md).
   `knowledge_base_search`. MCP: type `knowledge-bases`; attach by ID in
   `knowledge_base_ids`. Not a knowledge FileBase.
 - **Voice-agent MCP server** — external tools the agent can call mid-session.
-  MCP: attach existing IDs via `mcp_server_ids`.
+  MCP: type `mcp-servers`; attach by ID in `mcp_server_ids`.
 - **Avatar** — system face: static, hybrid, or live. MCP: type `avatar`.
 
 Generic discovery uses `ttai:list_resources` / `ttai:get_resource` with types
-such as `avatar`, `custom-functions`, `knowledge-bases`, and `sip-trunks`.
+such as `avatar`, `custom-functions`, `knowledge-bases`, `mcp-servers`, and
+`sip-trunks`.
 `ttai:read_guide` lists each type's filters.
 
 ## Sensitive boundary

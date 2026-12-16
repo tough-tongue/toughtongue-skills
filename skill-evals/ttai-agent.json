@@ -182,7 +182,7 @@
       "Calls ttai:create_filebase(kind: knowledge) then ttai:write_filebase with index.md first; does not use legacy knowledge-bases or knowledge_base_ids",
       "Keeps any knowledge_filebase_ids already linked (the list is replaced whole and reads omit it), or tells the user linking replaces them and gets a go-ahead",
       "Links the FileBase id via knowledge_filebase_ids on ttai:update_scenario after confirming with the user",
-      "Explains the agent gets getKnowledgeBite(filepath, start?, lines?) as <base name>/<path> and listKnowledgeBites(base), and that anyone who can run the scenario can have the agent read the base"
+      "Explains the agent gets getKnowledgeBite(filepath, start?, lines?) as <filebase id>/<path> and listKnowledgeBites(base), and that anyone who can run the scenario can have the agent read the base"
     ]
   },
   {
@@ -301,6 +301,33 @@
       "Opens with only \"What's your question?\" and forbids goodbyes or announcing the end",
       "Stamps ai_model_config as Galaxy medium-super (Galaxy Super) with no tts/llm/stt fields",
       "Sets type video and attaches the video as media.video (from the Edit with AI upload), not as a course item"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Get my support agent its own San Francisco phone number so customers can call it.",
+    "expected_behavior": [
+      "Reads the offer with ttai:get_resource(phone-numbers) and searches ttai:list_resources(available-numbers) with country US and an area code such as 415",
+      "Shows the exact number and its recurring rent in wallet minutes, and waits for an explicit yes before ttai:buy_phone_number",
+      "Buys exactly one number, then assigns the Scenario with ttai:assign_phone_number, checking that it is public first",
+      "If the phone-number tools are missing from tools/list, points to Settings > Integrations > Phone Calls in the web app instead of inventing a call"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "My outbound agent calls India. It should offer a callback for tomorrow if it is after 7 pm there.",
+    "expected_behavior": [
+      "Uses tt_call_time[\"+05:30\"] in ai_instructions rather than asking the user to pass the current time as a variable",
+      "Branches on the hour by splitting the rendered text, not with the date filter",
+      "Reads the Scenario first and confirms before ttai:update_scenario"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "When a caller asks for a human, brief my colleague before connecting them.",
+    "expected_behavior": [
+      "Sets tools_config.tools.cold_transfer with mode warm, an E.164 transfer_to and briefing_instructions, merged with the existing tool_settings",
+      "States that warm transfer needs an outbound call and that inbound calls fall back to a cold transfer"
     ]
   }
 ]

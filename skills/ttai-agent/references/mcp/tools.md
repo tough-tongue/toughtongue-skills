@@ -1,8 +1,8 @@
 # MCP tools
 
 The `ttai` MCP server (`https://api.toughtongueai.com/api/public/mcp`) is the
-action surface: 15 public tools, named `verb_resource`. Tools
-appear as `ttai:<name>` (some clients show `mcp__ttai__<name>`). The connected
+action surface; its tools are named `verb_resource`. They appear as
+`ttai:<name>` (some clients show `mcp__ttai__<name>`). The connected
 `tools/list` and each tool's input schema are authoritative; this file is the
 map.
 
@@ -15,7 +15,10 @@ map.
 - Confirm before acting
 - Updating a Scenario
 - FileBases
+- Notebooks
+- Phone numbers
 - Tool notes
+- Errors
 - Directory endpoint
 
 ## Tools
@@ -29,12 +32,15 @@ keeps its own tools because risk hints are per tool.
 | Read workspace   | `ttai:get_workspace_info` (`sections`)                   |
 | Read records     | `ttai:list_resources`, `ttai:get_resource`               |
 | Read a schema    | `ttai:get_schema` (`"scenario"`)                         |
-| Scenarios        | `ttai:create_scenario`, `ttai:update_scenario`           |
+| Scenarios        | `ttai:create_scenario`, `ttai:update_scenario`, `ttai:delete_scenario_version` |
 | Sessions         | `ttai:analyze_session`, `ttai:set_user_metadata`         |
 | FileBases        | `ttai:create_filebase`, `ttai:remix_filebase`, `ttai:write_filebase` |
+| Notebooks        | `ttai:write_notebook`                                    |
 | Bots             | `ttai:schedule_bot`, `ttai:cancel_bot` (meeting and phone) |
+| Phone numbers    | `ttai:buy_phone_number`, `ttai:assign_phone_number`, `ttai:release_phone_number` |
 | Access           | `ttai:create_token`, `ttai:authenticate_browser`         |
 | Media            | `ttai:transcribe_media`                                  |
+| Org branding     | `ttai:update_org` (description, logo, cover image)       |
 
 Skip any tool prefixed `int_` or titled "Internal…": it is not part of the
 public API. Every tool except `ttai:read_guide` accepts an optional `org_id`; omit it for the personal
@@ -62,12 +68,13 @@ rate-limit response.
 ## Reading: resource types
 
 `ttai:list_resources(type, query?, filters?, include_fields?, cursor?, limit?,
-include_total?)` lists; `ttai:get_resource(type, id, filters?,
-include_fields?, paths?)` reads one record (`id` is always required). The server's MCP
-instructions name every type, and `ttai:read_guide` lists each type's filter
-names — read it when unsure. These skills write
-`ttai:list_resources(sessions)` as shorthand for `ttai:list_resources` with
-`type: "sessions"`; extra words in the parentheses name the argument to set.
+include_total?)` lists; `ttai:get_resource(type, id, filters?, include_fields?,
+paths?, download?)` reads one record (`id` is required for every type except
+`phone-numbers`). The argument is `type`, never `resource_type`. The server's
+MCP instructions name every type, and `ttai:read_guide` lists each type's filter
+names — read it when unsure. These skills write `ttai:list_resources(sessions)`
+as shorthand for `ttai:list_resources` with `type: "sessions"`; extra words in
+the parentheses name the argument to set.
 
 | Type                                   | Holds                                                    |
 | -------------------------------------- | -------------------------------------------------------- |
@@ -75,13 +82,19 @@ names — read it when unsure. These skills write
 | `sessions`                             | runs and results; `include_fields: [transcript]` for text |
 | `bots`                                 | meeting bots and phone calls (`kinds`: meeting, phone)   |
 | `filebases`                            | app and knowledge FileBases (filter `kind`); `paths` returns file text |
-| `sip-trunks` · `collections`           | dial-out trunks, courses                                 |
+| `notebooks`                            | markdown pages kept with revisions; `paths` returns page text |
+| `sip-trunks` · `collections`           | phone trunks, courses                                    |
+| `phone-numbers` · `available-numbers`  | numbers bought from Tough Tongue AI, and stock to buy    |
 | `knowledge-bases` · `custom-functions` | legacy RAG bases, HTTP tools                             |
+| `mcp-servers`                          | remote MCP servers a Scenario's agent can call           |
 | `avatar`                               | system faces                                             |
 
 - `filters` is a map of the type's own filter names, e.g.
   `{"scenario_ids": ["…"], "statuses": ["completed"]}`. One value where a list
-  is expected is accepted.
+  is expected is accepted; a list holds at most 50 values.
+- `include_fields` works only on types whose guide row names values (`sessions`,
+  `bots`, `mcp-servers` get, and the directory types below). Every other read
+  returns the whole record and refuses the argument.
 - `query` is free text where the type supports it; on `scenarios` it is the
   title search.
 - Typed lists return `{items, next_cursor, total?}`; default `limit` 25, max
@@ -111,7 +124,9 @@ names — read it when unsure. These skills write
   `include_fields`, and `limit` up to 500.
 - **Transcript** → `get_resource(sessions, id, include_fields: [transcript])`.
   Several known IDs → `list_resources(sessions, filters: {ids: […]},
-  include_fields: [...])`.
+  include_fields: [...])`, at most 50 IDs a call.
+- **Recording URL** → `get_resource(sessions, id, include_fields:
+  [recording_url])`; a list refuses it.
 - **Calls and bots** → `list_resources(bots, filters: {kinds: [phone]})`
   (`include_fields: [failure]` for why a call failed).
 - **Usage, durations, top Scenarios, member activity** →
@@ -124,9 +139,8 @@ names — read it when unsure. These skills write
 State the exact target (phone number, meeting URL, Scenario ID, audience,
 timing) and get the user's go-ahead before any of these. Never dial or dispatch
 a bot from inferred data. The server's tool annotations flag the same risks
-(destructive: `update_scenario`, `write_filebase`, `cancel_bot`; open world:
-every tool below except `write_filebase` and `create_token`); confirm
-even when a client hides them.
+as destructive or open world; confirm even when a client hides them. Reads and
+`ttai:transcribe_media` (it only reads a public link) need no confirmation.
 
 - `ttai:schedule_bot` — `kind: "phone"` dials real phones (one unscheduled
   entry rings immediately); `kind: "meeting"` sends a visible bot into a real
@@ -135,7 +149,16 @@ even when a client hides them.
   starts.
 - `ttai:update_scenario` — overwrites the fields you send; changes the live
   agent.
+- `ttai:delete_scenario_version` — removes an archived version for good.
 - `ttai:write_filebase` — replaces or deletes files in a FileBase.
+- `ttai:write_notebook` — changes or trashes notebook pages (revisions are
+  kept).
+- `ttai:buy_phone_number` — spends wallet minutes now and on every renewal.
+  Show the exact number and its rent, and get an explicit yes for each
+  purchase; an earlier yes never covers another number.
+- `ttai:assign_phone_number` — replaces who answers the number; `null` stops it
+  answering.
+- `ttai:release_phone_number` — gives the number up for good, with no refund.
 - `ttai:analyze_session` — fills only missing results (never re-scores); may
   fire the Scenario's post-session hooks.
 - `ttai:authenticate_browser` — opens a live browser on the Scenario's browser
@@ -167,13 +190,17 @@ even when a client hides them.
     applies the change. The label names the new version you are saving; the
     archived copy keeps its own earlier label ("Initial version" if it had
     none).
+- `ttai:delete_scenario_version(scenario_id, version_id)` removes an archive. The
+  current version is never deleted, and an archive a live session or active bot
+  runs is refused. Finished sessions on it then read the current version.
 - `get_resource(scenarios, id)` omits linked-resource IDs
   (`knowledge_base_ids`, `knowledge_filebase_ids`, `custom_function_ids`,
   `pre_connect`); the create/update response returns the full authoring state.
 - Type rules: `default` is the normal agent; `super` needs `stages` with a
-  non-empty first stage and flows, and a Landmass model; `quiz`, `coding`
-  (`coding_question`), and `meet_assist` need their schema-defined
-  configuration. Never send `super_agent`.
+  non-empty first stage and flows, and a Landmass model; `video` needs
+  `media.video` in the same write
+  ([../recipes/video-qa.md](../recipes/video-qa.md)); `quiz` and `meet_assist`
+  need their schema-defined configuration. Never send `super_agent`.
 - Plan checks run on write: Scenario count limits, Ocean model access, and
   `multimodal_analysis` can return `403`.
 - Edits apply to new sessions only.
@@ -198,13 +225,15 @@ A FileBase is a folder of files with a `kind`: `app` (an Agent Desktop app) or
   (path → full text, for new files without a shell), `edits` (`[{path, old,
   new}]`, `old` matching once, for a small change), `upload` (paths on disk →
   a ticket whose `script` you run, then `commit: upload_id`), and `delete`.
+  Caps per call: 200 paths, 20 MB a file, 30 MB in total.
   They combine in one call; a path appears once. The receipt has `kind`,
   `written`, `deleted`, `files` (the tree after), `revision`, an advisory
   `warning`, and `missing`: convention files still to add. Write the entry
   file in the first call: `README.md` for an app, `index.md` for knowledge.
 - List: `list_resources(filebases, filters: {kind}, query?)`. Read before
   rewriting: `get_resource(filebases, id, paths: [...])` (≤ 20 files) returns
-  `{filebase, files}`.
+  `{filebase, files}`. With a shell, `download: true` returns a URL per file (≤
+  64) to fetch with `curl` instead.
 - Apps: `README.md` (the agent's manual), `src/App.tsx`, and `data/**` the
   live agent rewrites; no `spec.json`. Results carry `view_url`, the preview
   page. Attach by id:
@@ -235,8 +264,52 @@ Not the legacy Knowledge Base (`knowledge-bases`, `knowledge_base_ids`, tool
 - Runtime: no `tools_config` entry needed. The prompt names each linked base;
   the agent gets two tools:
   - `getKnowledgeBite(filepath, start?, lines?)` reads a line window of
-    `<base name>/<path>`; a bare base name reads `index.md`.
-  - `listKnowledgeBites(base)` lists the base's files with sizes.
+    `<filebase id>/<path>`, such as `<filebase id>/index.md`.
+  - `listKnowledgeBites(base)` lists the files of one base id with sizes.
+
+## Notebooks
+
+A notebook is a folder of markdown pages that people and agents both write.
+Every write keeps a revision. Each user has a Private notebook (id `private`). A
+Scenario with an Agentic Coach also keeps a teaching notebook
+(`managed/<scenario_id>`, for people who can edit the Scenario) and one per
+learner (`managed/<scenario_id>/<learner_id>`).
+
+- Find: `list_resources(notebooks, query?)`. Read:
+  `get_resource(notebooks, id)` for the page tree, with `paths: [...]` (≤ 20) for
+  text. `filters`: `find` searches the text, `history` lists a page's revisions,
+  and `rev` with `history` reads one.
+- Write: `ttai:write_notebook(id, append? | edits? | pages? + if_revs?,
+  delete?)`. Prefer `append` and `edits`. Replacing a whole page needs `if_revs`
+  with the `rev` you read, so a newer edit is never lost.
+- Open the Private notebook only when the user asks for it. Learner notebooks
+  hold personal progress: do not share one outside the Scenario's editors.
+
+## Phone numbers
+
+Give an agent its own line, without a carrier account. The numbers come from
+Tough Tongue AI (US and India) and rent renews from the wallet until released.
+If these tools are missing from `tools/list`, the user buys numbers in the web app
+under **Settings > Integrations > Phone Calls**.
+
+1. **Offer** — `get_resource(phone-numbers)` with no `id`: `enabled`, `limit`,
+   the rent (`monthly_minutes` for US numbers, `india.monthly_minutes` for
+   Indian ones) per `period_days`, and the numbers already owned. Indian numbers
+   need business verification, which the user submits in the web app. `enabled:
+   false` means the plan or deployment does not sell numbers: stop and say so.
+2. **Search** — `list_resources(available-numbers, filters: {country: "US",
+   code: "415"})`. Both filters are required. `IN` takes an STD code without the
+   leading 0, such as `80`.
+3. **Confirm, then buy** — `ttai:buy_phone_number(request: {e164, locality,
+   region})` with the values from the search row. Buy one number per yes.
+4. **Answer calls** — `ttai:assign_phone_number(number_sid, request:
+   {scenario_id})`. The Scenario must be public. `scenario_id: null` stops
+   answering.
+5. **Dial out** — pass the number's own `sip_trunk_id` to `ttai:schedule_bot`.
+6. **Release** — `ttai:release_phone_number(number_sid)`.
+
+Searching, buying, assigning and releasing need the edit role; searching and
+buying also need a plan that sells numbers.
 
 ## Tool notes
 
@@ -261,7 +334,8 @@ Not the legacy Knowledge Base (`knowledge-bases`, `knowledge_base_ids`, tool
     call in the batch: `office_hours` (IANA `timezone`, `weekdays`, one
     `start`–`end` window in `HH:MM`) and `retry` (`max_retries` 1–5, one
     `delays_minutes` entry per retry, `retry_on_failed` default `true`,
-    `extraction_conditions` that must all match, `check_recent_calls`).
+    `extraction_conditions` that must all match, `check_recent_calls`,
+    `retry_at_callback_time`).
     Needs edit access to the Scenario; private Scenarios are allowed.
     Procedure:
     [../entities/scenario-engine.md](../entities/scenario-engine.md#calling-campaigns).
@@ -307,23 +381,44 @@ Not the legacy Knowledge Base (`knowledge-bases`, `knowledge_base_ids`, tool
     `email`). `url` is an iframe embed.
   - `type: "filebase_view"` — an app `filebase_id`, `valid_for_hours`
     (≤ 24). `url` opens the app without a sign-in.
-- `ttai:authenticate_browser(req)` needs edit access and a Scenario whose `browser`
-  tool is registered. It returns a single-use `embed_url` (about 20 minutes)
-  where a human signs in to the Scenario's browser profile, then clicks
+- `ttai:authenticate_browser(request)` needs edit access and a Scenario whose
+  `browser` tool is registered. It returns a single-use `embed_url` (about 20
+  minutes) where a human signs in to the Scenario's browser profile, then clicks
   **Save & close session** so the profile stays signed in.
-  `enable_recording_tool: true` adds a tab for recording replayable steps.
-  Hand the link to the user; the agent cannot log in for them.
+  `enable_recording_tool: true` adds a tab for recording replayable steps. Hand
+  the link to the user; the agent cannot log in for them.
 - `ttai:transcribe_media(request)` takes `url` (a YouTube link, or a direct
   public mp4, mov, webm, mp3, m4a or wav link ≤ 100 MB) and optional
   `language` (default `en`). It returns `{title, duration_s, transcript}`;
   every transcript line starts with `[M:SS]`. Ten calls per 10 minutes. Use it
   for a video Q&A Scenario ([../recipes/video-qa.md](../recipes/video-qa.md)).
-- Collections are read-only through MCP.
+- `ttai:update_org(settings, org_id)` changes an organization's `description`,
+  `logo_url` or `cover_image_url` and nothing else. An omitted field stays and
+  `""` clears it. Needs the edit role. Current values:
+  `get_workspace_info(sections: [organizations])`, under `editable`.
+- `mcp-servers` rows show the tools each server listed at its last Test. Attach
+  one by `id` in `mcp_server_ids`; keys and header values are never returned.
+- Collections, Knowledge Bases, Custom Functions, MCP servers, SIP trunks and
+  avatars are read-only through MCP. The user changes them in the web app.
+
+## Errors
+
+Read the error text before acting; it names the field or the limit.
+
+| Error      | Means                                        | Do                                             |
+| ---------- | -------------------------------------------- | ---------------------------------------------- |
+| 400 / 422  | an input broke a rule                        | fix that field; never resend the call unchanged |
+| 401        | the sign-in expired                          | have the user reconnect the server             |
+| 402        | a wallet or quota is empty                   | show `balance`; the user tops up               |
+| 403        | the role or plan does not allow it           | check `role` and `plan`, and say which         |
+| 404        | wrong id, or the record is in another scope  | check `org_id`                                 |
+| 409        | the record changed or is in use              | read it again, then decide                     |
+| 429        | too many calls, or a session's analysis limit | wait and retry; stop at an analysis limit     |
 
 ## Directory endpoint
 
 `https://api.toughtongueai.com/api/public/mcp/directory` is a policy-limited
-surface for connector directories. It has the same 15 tools, but its
+surface for connector directories. It has the same tools, but its
 `ttai:schedule_bot` accepts only `kind: "meeting"` (no outbound dialing). Inspect
 `tools/list` before inferring what it can do. Place calls from a full MCP
 client.

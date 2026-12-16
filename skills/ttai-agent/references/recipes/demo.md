@@ -184,7 +184,7 @@ do not mention a KB.
     "is_auto_submit": true,
     "multimodal_analysis": true
   },
-  "is_recording": true
+  "recording": { "type": "video" }
 }
 ```
 

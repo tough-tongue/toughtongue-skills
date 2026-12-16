@@ -49,6 +49,10 @@ Create **requires** `name` and `ai_instructions`; set the rest deliberately.
 
 `super` needs a Landmass model and a non-empty first stage with flows (each
 flow: `name`, `instructions`; stage: `name`, `instructions`, `goal`, `role`).
+A flow may set `ai_model`: omit it to speak with the Scenario's voice, or send
+`{ "provider": "standby", "model": "standby" }` for a silent flow that listens
+and hands off but never speaks (the meeting participant pattern in
+[../recipes/meeting-facilitation.md](../recipes/meeting-facilitation.md#participant-that-speaks-only-when-called)).
 Never send `super_agent`.
 
 ## strategy
@@ -98,8 +102,9 @@ fixed check-in with your own words. Practice default:
 5000–8000, `end_session: false`. Roleplay counterparts (prospect, interviewer)
 use `force_agent_to_speak: false` so the nudge stays in character; AI-led
 callers use `true`, and outbound calls run lower thresholds (3000–5000) than
-other scenarios. Observers and facilitators may want silence to stay silent —
-see the meeting recipe.
+other scenarios. Observers, facilitators, and meeting participants want
+silence to stay silent: a long threshold with `end_session: false` and
+`force_agent_to_speak: false` — see the meeting recipe.
 
 **Conductor messages:** `trigger` `"time"` (needs `time_seconds`) or
 `"on_demand"` (at most one; the agent calls it as a tool when it needs
@@ -123,12 +128,13 @@ retired `prefix`.
 - `voice`: realtime voice name — `Aoede` (default), `Puck`, `Kore`, `Charon`,
   `Fenrir`. Galaxy uses it natively; Ocean maps it to its own voices. Not a TTS
   voice ID — those go in `ai_model_config.tts_voice_id`.
-- `language_code` (BCP 47) must match the Scenario's language:
+- `language_code` (BCP 47) — the language the agent speaks:
   `en-US en-GB
   en-IN en-AU de-DE es-US es-ES fr-FR fr-CA hi-IN pt-BR ar-XA id-ID it-IT
   ja-JP tr-TR vi-VN bn-IN gu-IN kn-IN ml-IN mr-IN ta-IN te-IN nl-NL ko-KR
   zh-CN pl-PL ru-RU th-TH`.
-  Match `transcribe_config.language` when set.
+  One language: match `transcribe_config.language`. Code-mix (Hinglish): set
+  the two deliberately — [languages.md](../conversation/languages.md).
 - `start_sound`: `countdown_blip` (default), `ringtone`, `click`, `none`.
 - `end_sound`: the same four values; plays when the call ends. Unset: the classic
   end blip (`countdown_blip` here means that blip).
@@ -178,11 +184,15 @@ Faces come from `ttai:list_resources` with resource type `avatar` (`type`
   `contextId` is set by the platform.
 - `google_slides` — teach or demo from a Google Slides deck; settings
   `embedUrl` (the published `/pubembed` link). See Google Slides decks below.
+- `timer`, `webcam_snapshot`, `notepad`, `architecture_board` — timed answers,
+  reading a document on camera, notes and a design board:
+  [built-in-tools.md](../conversation/built-in-tools.md).
 - `knowledge_base_search` — only when `knowledge_base_ids` attaches a Knowledge
   Base (legacy RAG). Knowledge FileBases need no `tools_config` entry: linking
   `knowledge_filebase_ids` gives the agent `getKnowledgeBite` and
   `listKnowledgeBites`.
-- `collect_data` — phone: record structured answers.
+- `collect_data` — web and phone: records answers as one structured note
+  (`collectData`).
 - `cold_transfer` — phone: hand the caller to a person at
   `tool_settings.transfer_to` (E.164). By default the caller leaves the agent at
   once. `mode: "warm"` makes the agent phone and brief that person first, then
@@ -294,9 +304,10 @@ Scenario.
 - `is_auto_submit: true` uploads a recorded session without asking the user (it
   matters only when recording is on).
 - `evaluation_target`: the participant to score in multi-party sessions.
-- `enable_extraction` + `extraction_vars` (`name`, `description`, `type`:
-  `text`|`number`|`boolean`|`list`|`date`) for structured capture. Names that
-  start with `tt_` are reserved.
+- `enable_extraction` + `extraction_vars` (`name`, `description`, `type`) —
+  structured outcomes for a CRM or the next human:
+  [extraction.md](../evaluation/extraction.md). Names that start with `tt_` are
+  reserved.
 - `analysis_tier`: `standard` (default) or `premium`. `multimodal_analysis`
   analyzes video/audio (plan-gated); `video_config` clips or downsamples.
 - `admin_email` (comma-separated) with `email_analysis` / `email_transcript`
@@ -309,7 +320,9 @@ Scenario.
   sessions; `short_mem_prompt` shapes the summary kept per session. The user sets
   up an Agentic Coach (`memory_system: "agentic"`, `co_agent_id`) in the web app:
   keep both as they are when you edit such a Scenario.
-- `transcribe_config.language` must match `appearance.language_code`.
+- `transcribe_config.language` — the language the transcriber listens for. One
+  language: match `appearance.language_code`. Code-mix: see
+  [languages.md](../conversation/languages.md).
 
 ## meeting_config
 

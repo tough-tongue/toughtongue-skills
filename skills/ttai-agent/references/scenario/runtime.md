@@ -77,11 +77,16 @@ Every entry in `tools_config.tools.<tool_id>` has two booleans:
 
 - Reads `tool_settings.disconnectDelaySeconds` (default 15): the agent's goodbye
   keeps playing for that many seconds before disconnect.
+- Reads `tool_settings.minCallSeconds` (default 30): an earlier end is refused and
+  the agent keeps talking. `0` turns the limit off
+  ([ending.md](../conversation/ending.md)).
 - `endSession(reason)` schedules the end (the reason is logged, never spoken);
   `endSession(cancel=true)` cancels a pending end when the user substantively
   re-opens the conversation. Thanks, goodbyes, and noise do not cancel.
 - The goodbye is its own turn; call the tool only after the user's reply.
   Premature calls are the #1 source of "the agent hung up on me" complaints.
+- Phone calls: use the ENDING THE CALL block in
+  [ending.md](../conversation/ending.md), with `add_to_system_prompt: false`.
 
 ### Session-surface differences
 
@@ -200,8 +205,9 @@ Each symptom lists its owner (where to fix), then the mechanism.
   opening — rewrite as a directive.
 - **"Opening breaks when a name is missing"** — `ai_instructions` CONTEXT block:
   add "If `firstname` is blank, open without a name."
-- **"Wrong accent / language drift"** — `appearance.language_code` +
-  `transcribe_config`: both must match the locale.
+- **"Wrong accent / language drift"** — `appearance.language_code`,
+  `transcribe_config.language`, and the prompt's accent line and LANGUAGE
+  block: set them per [languages.md](../conversation/languages.md).
 - **"AI sounds robotic"** — `ai_instructions` STYLE: apply the anti-robotic
   rule in [ai-instructions.md](ai-instructions.md#spoken-lines) (vary
   acknowledgments, ONE concrete example, not a paragraph); strip quotation

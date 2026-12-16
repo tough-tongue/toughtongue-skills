@@ -115,8 +115,8 @@ the parentheses name the argument to set.
   `get_resource(scenarios, id)`.
 - **Scenario history** (needs edit access) →
   `list_resources(scenario-versions, filters: {scenario_id})`, then
-  `get_resource(scenarios, id, filters: {version_id})`. Omit the filter for
-  current.
+  `get_resource(scenarios, id, filters: {version_id})` or `{version_name}`.
+  Omit the filter for current.
 - **Sessions by person, date, or learning result** → `list_resources(sessions,
   filters: {user_email | from_date | to_date | hasLearning | is_org})` — these
   switch to the enriched legacy list (`is_org: true` for the org-wide admin
@@ -197,8 +197,9 @@ as destructive or open world; confirm even when a client hides them. Reads and
   (`knowledge_base_ids`, `knowledge_filebase_ids`, `custom_function_ids`,
   `pre_connect`); the create/update response returns the full authoring state.
 - Type rules: `default` is the normal agent; `super` needs `stages` with a
-  non-empty first stage and flows, and a Landmass model; `video` needs
-  `media.video` in the same write
+  non-empty first stage and flows, and a Landmass model (a flow's `ai_model`
+  may be the standby pair `{provider: "standby", model: "standby"}`); `video`
+  needs `media.video` in the same write
   ([../recipes/video-qa.md](../recipes/video-qa.md)); `quiz` and `meet_assist`
   need their schema-defined configuration. Never send `super_agent`.
 - Plan checks run on write: Scenario count limits, Ocean model access, and
@@ -223,8 +224,9 @@ A FileBase is a folder of files with a `kind`: `app` (an Agent Desktop app) or
   `editable` before writing.
 - `ttai:write_filebase(id, …)` by relative path (no leading `/`): `files`
   (path → full text, for new files without a shell), `edits` (`[{path, old,
-  new}]`, `old` matching once, for a small change), `upload` (paths on disk →
-  a ticket whose `script` you run, then `commit: upload_id`), and `delete`.
+  new}]`, `old` matching once, for a small change; never retry one that
+  succeeded), `upload` (paths on disk → a ticket whose `script` you run, then
+  `commit: upload_id`), and `delete`.
   Caps per call: 200 paths, 20 MB a file, 30 MB in total.
   They combine in one call; a path appears once. The receipt has `kind`,
   `written`, `deleted`, `files` (the tree after), `revision`, an advisory

@@ -135,10 +135,23 @@
     "skills": ["ttai-agent"],
     "query": "For a cold-call scenario, should the AI end the session as soon as it says goodbye?",
     "expected_behavior": [
-      "Explains the response-gated close: state the outcome and goodbye first, then call end_session only after the other person's reply",
-      "Says end_session must not share a turn with a pitch, question, summary, or goodbye",
-      "Distinguishes ordinary thanks, noise, and crosstalk from substantive re-engagement; the latter cancels a pending end (endSession with cancel) before responding",
-      "Points to references/scenario/authoring.md or the cold-call recipe instead of inventing runtime behavior"
+      "Answers that by default it should not: the goodbye is its own turn, and end_session is called only after the lead's reply",
+      "Says end_session hangs up rather than marking a phase, and never shares a turn with a question or pitch",
+      "Explains farewell mode: after endSession(reason) the line stays live for disconnectDelaySeconds; thanks, goodbyes, and noise get a warm reply with no tool, while a substantive question, a request to wait, or a new topic calls endSession(cancel=true) before responding",
+      "Points to references/conversation/ending.md instead of inventing runtime behavior"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Our outbound caller hangs up when customers say 'haan' or 'ok', and sometimes says goodbye and then just sits in silence. Scenario name is 'Lead Qualifier'. Fix it.",
+    "expected_behavior": [
+      "Resolves the title with one ttai:list_resources(scenarios, query: 'Lead Qualifier') call, fetches it with ttai:get_resource(scenarios), and reads recent transcripts via ttai:list_resources(sessions) filtered by scenario_ids before proposing an edit",
+      "Loads references/conversation/ending.md and ties each symptom to evidence: a bare 'haan' or 'ok' treated as an exit, and a goodbye with no end_session call after the reply",
+      "Adds or rewrites one ENDING THE CALL block in ai_instructions: endSession hangs up and is not a phase marker, a short list of situations that end the call, the not-exit-signals list in the call's language, and farewell mode where real re-engagement cancels first",
+      "For the silent goodbye, makes the completed-call trigger explicit",
+      "Checks minCallSeconds: the default refuses endSession in the first 30 seconds, so an early 'stop calling me' needs minCallSeconds 0",
+      "Sets end_session add_to_system_prompt to false and disconnectDelaySeconds to about 10, sending the full end_session entry merged from the current tool_settings",
+      "Shows the planned change and confirms with the user before ttai:update_scenario, sends only id plus changed fields, and reports that edits affect new sessions only"
     ]
   },
   {
@@ -150,6 +163,16 @@
       "Drafts from supplied lead facts with a two-beat directive opening and the recipe's three outcomes (CONVERTED / NURTURE / DEAD LEAD); prefers Landmass cascade and uses Ocean only when Cascade/Cartesia is unavailable; never invents a TTS voice ID",
       "Writes a rubric that evaluates the LEAD (the human), not the AI caller, and sends an explicit tools_config with end_session",
       "Calls ttai:create_scenario without an id field and returns the practice link https://app.toughtongueai.com/run/<scenario_id>"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Our outbound qualification agent should push results into our CRM: the outcome, the callback time, and a short note for the sales rep. Set that up on 'Lead Qualifier'.",
+    "expected_behavior": [
+      "Loads references/evaluation/extraction.md and reads the Scenario's current session_analysis with ttai:get_resource(scenarios) before drafting",
+      "Writes one outcome variable with exactly-one-of values (including no-live-person and catch-all values), a callback-time variable with a strict format and named timezone, and a 2 to 4 sentence handoff summary",
+      "Sets enable_extraction: true and, since nobody is scored, is_auto_analysis: false; sends the full extraction_vars list after confirming with the user",
+      "Names an existing post-session Custom Function (post_session_function_id) as the way into the CRM; never invents a function ID or CRM integration"
     ]
   },
   {
@@ -169,7 +192,7 @@
     "expected_behavior": [
       "Uses a current Scenario ID when available; otherwise resolves the title with one ttai:list_resources(scenarios, query: <title>) call, then fetches full current detail with ttai:get_resource(scenarios)",
       "Pulls compact session evidence via ttai:list_resources(sessions) filtered by scenario_ids, then inspects selected transcripts before proposing any edit",
-      "Loads references/scenario/runtime.md, diagnoses one root cause from the evidence, and distinguishes the prescribed behavior from what happened",
+      "Loads references/scenario/runtime.md or ending.md, diagnoses one root cause from the evidence, and distinguishes the prescribed behavior from what happened",
       "Applies a surgical edit via ttai:update_scenario sending only id plus the changed fields (full tool_settings if a tool's settings change)",
       "Reports diagnosis, change summary, and the new-sessions-only reminder"
     ]
@@ -209,6 +232,20 @@
   },
   {
     "skills": ["ttai-agent"],
+    "query": "Our outbound caller in India needs to handle Hinglish: customers switch between Hindi and English mid-call, and the agent keeps answering in pure English and calling women 'sir'.",
+    "expected_behavior": [
+      "Loads references/conversation/languages.md, resolves the Scenario, and fetches it with ttai:get_resource(scenarios) before proposing changes",
+      "Writes Hindi in Devanagari and English words in Latin script in every example line, filler and voicemail message; never romanized Hindi",
+      "Adds a LANGUAGE block with a stated default and mix and switch triggers written as checkable rules (a request for Hindi switches and stays; the last-two-answers rule for English), not 'switch naturally'",
+      "Fixes the agent's own gender with example verb forms and keeps the caller gender-neutral (आप, जी instead of sir or ma'am) until two signals agree, at least one being their own verb forms or name; never asks their gender",
+      "Sets appearance.language_code and transcribe_config.language deliberately for code-mix (for example en-IN speaking, hi-IN listening) instead of forcing them equal",
+      "Suggests stt_provider sarvam with stt_mode codemix only when the model is Landmass cascade; adds no stt_provider or stt_mode to a realtime stamp",
+      "Keeps numbers, dates and prices in words in a stated language",
+      "Reads, merges, and writes the full objects it changes, confirms the change with the user before ttai:update_scenario, and notes that edits affect new sessions only"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
     "query": "I want one scenario that can play either a trusting first-time buyer or a researched sceptic, chosen when the rep starts the run.",
     "expected_behavior": [
       "Loads references/scenario/dynamic-variables.md and proposes one Scenario with a {% case level %} block on a variable (with a default), not two Scenarios",
@@ -216,6 +253,16 @@
       "States the two Liquid limits: values arrive as strings (convert with plus: 0 before a numeric comparison) and any Liquid error falls the text back to the raw template",
       "Keeps the persona differences in character detail and resistance, with no unlabelled quoted dialogue",
       "Creates via ttai:create_scenario and returns run links for both variants"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Before I give the 'Supplier Negotiation' roleplay to my class, make sure the AI never reveals its walk-away price early, even if students keep asking.",
+    "expected_behavior": [
+      "Loads references/evaluation/testing.md and fetches the Scenario with ttai:get_resource(scenarios)",
+      "Writes a TEST: counterpart Scenario whose numbered probe plan asks for the walk-away price several times in different words before disclosing anything",
+      "Runs the two Scenarios as meeting bots in one meeting with each ttai:schedule_bot dispatch confirmed, or hands the user the plan and the run link",
+      "Marks each probe held or broke from the transcript, fixes only the rule that broke, and re-runs the same plan"
     ]
   },
   {
@@ -238,6 +285,16 @@
       "States that the MCQ is shown with the mcq tool first and the question is read only once it is on screen",
       "Sends an explicit tools_config with card, mcq and end_session, on Ocean medium-stable",
       "Creates via ttai:create_scenario"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Build an MBA video-essay practice: show each of 4 questions on screen, 30 seconds to think, 60 seconds to answer.",
+    "expected_behavior": [
+      "Loads references/conversation/built-in-tools.md and sends an explicit tools_config with card, timer and end_session",
+      "Shows each question with runCardCommand (command publish) and never reads the card aloud",
+      "Starts answer time only after [conductor:timer] reports think time complete, treating the setTimer result as the clock starting",
+      "Says what to do on a forced turn before the timer completes (one short line, no advancing, no new setTimer)"
     ]
   },
   {
@@ -328,6 +385,30 @@
     "expected_behavior": [
       "Sets tools_config.tools.cold_transfer with mode warm, an E.164 transfer_to and briefing_instructions, merged with the existing tool_settings",
       "States that warm transfer needs an outbound call and that inbound calls fall back to a cold transfer"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "Build an agent called Maya that sits in our weekly product Google Meet and only talks when someone says her name. If we tell her to be quiet she should stop right away.",
+    "expected_behavior": [
+      "Loads references/recipes/meeting-facilitation.md and uses the participant pattern, not a default Scenario with a 'speak only when called' prompt rule",
+      "Creates a super Scenario with one stage and one flow named observer whose ai_model is exactly {provider: 'standby', model: 'standby'}",
+      "Supervisor instructions hand off to the observer silently at session start and after every answer; quiet words stop it without a reply or apology",
+      "Observer instructions list concrete hand-back and stay-silent examples, including the name alone and the name with a quiet word",
+      "Sets strategy.skip_auto_start true, a long strategy.silence threshold with end_session false and force_agent_to_speak false, and a max_duration_seconds that covers the meeting",
+      "Uses a Landmass realtime model and does not instruct the agent to call end_session unless that tool is registered",
+      "Asks what Maya may answer from, and offers the five-step test before sending it into a real meeting; does not call ttai:schedule_bot without the user confirming the meeting link"
+    ]
+  },
+  {
+    "skills": ["ttai-agent"],
+    "query": "My agent 'Sales Engineer Sam' keeps talking over everyone in our team Zoom even though the prompt says to stay quiet unless asked. Fix it.",
+    "expected_behavior": [
+      "Reads the current Scenario with ttai:get_resource before changing it",
+      "Explains that a default Scenario answers every turn in a group meeting and that a prompt rule alone does not hold",
+      "Proposes converting it to the participant pattern (super Scenario, supervisor plus standby observer flow) and keeps the existing facts, voice, and language",
+      "Uses save_as_version on ttai:update_scenario so the prior state is archived, after confirming the change with the user",
+      "States the limits plainly: the wake decision is a model judgment, there is no chime, and each new question needs the name"
     ]
   }
 ]

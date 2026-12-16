@@ -13,7 +13,8 @@ description: >-
   a timestamped transcript (ttai:transcribe_media), and troubleshoots ttai MCP sign-in. Use when the user
   wants a voice agent or practice Scenario created or improved ("create a
   voice agent", "the agent ends calls too early", "make it sound more
-  natural"), a call placed, a meeting bot sent, or a Tough Tongue AI account
+  natural", "only speak when we say its name"), a call placed, a meeting bot
+  sent, or a Tough Tongue AI account
   question answered. Not for reports across many sessions
   (ttai-session-analyst) or browser demo steps (ttai-browser-demo-builder).
 when_to_use: >-
@@ -99,6 +100,9 @@ the job, the file, and when to read it.
 
 - **Create / edit / refine a Scenario** —
   [scenario/workflow.md](references/scenario/workflow.md). Any Scenario write.
+- **Test before you hand off** —
+  [evaluation/testing.md](references/evaluation/testing.md). Branch links and
+  a scripted counterpart that probes the rules.
 - **Design a good Scenario** —
   [scenario/authoring.md](references/scenario/authoring.md). Before drafting
   content.
@@ -111,19 +115,31 @@ the job, the file, and when to read it.
 - **Pick `ai_model_config`** —
   [scenario/model-selection.md](references/scenario/model-selection.md). Model
   family, pipeline, voice.
+- **Speak Hindi, Hinglish, or another language** —
+  [conversation/languages.md](references/conversation/languages.md). Language
+  codes, code-mix STT, script, switching, grammatical gender.
 - **Set controls** — [scenario/control.md](references/scenario/control.md).
   `strategy`, `appearance`, `tools_config`, analysis, links. A Google Slides
   deck (embed link, SLIDE MAP, slides instead of cards): its Google Slides
   decks section.
+- **Pick and wire built-in tools** —
+  [conversation/built-in-tools.md](references/conversation/built-in-tools.md).
+  Timer, webcam, notepad, design board: prompt rules and traps.
 - **Answer from the user's documents** —
   [mcp/tools.md](references/mcp/tools.md#knowledge-filebases). PDFs or docs →
   knowledge FileBase → `knowledge_filebase_ids`.
 - **Write the rubric** — [scenario/rubric.md](references/scenario/rubric.md).
   `rubrik`, `processed_rubrik`, who is scored. A `rubrik` always goes with
   `session_analysis.is_auto_analysis: true`; without it the rubric never runs.
+- **Capture call outcomes for a CRM** —
+  [evaluation/extraction.md](references/evaluation/extraction.md).
+  `extraction_vars`, outcome values, formats, handoff summary.
 - **Diagnose runtime behavior** —
   [scenario/runtime.md](references/scenario/runtime.md). Hang-ups, silence,
   wrap-up timing, tools over SIP.
+- **End the call cleanly** —
+  [conversation/ending.md](references/conversation/ending.md). The ENDING THE
+  CALL block, farewell mode, hang-up complaints.
 
 ### Recipes
 
@@ -139,9 +155,10 @@ the job, the file, and when to read it.
   Browser or slide demo.
 - **Interviewer** — [recipes/interview.md](references/recipes/interview.md).
   Case, behavioral, screening interviews.
-- **Meeting facilitator or observer** —
+- **Meeting facilitator, observer, or participant** —
   [recipes/meeting-facilitation.md](references/recipes/meeting-facilitation.md).
-  Agenda, nudges, synthesis.
+  Agenda, nudges, synthesis; a participant that stays silent until called by
+  name (wake name, quiet words).
 - **Video Q&A (interactive video)** —
   [recipes/video-qa.md](references/recipes/video-qa.md). One question about a
   paused video, answered from its timestamped transcript; ends silently.

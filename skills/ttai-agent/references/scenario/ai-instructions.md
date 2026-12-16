@@ -42,7 +42,8 @@ outperform a long prompt with duplicated instructions.
 - **Follow the thread.** If they say something interesting, pursue it — do not
   jump phases robotically.
 - **Silence can be the job.** Meeting observers and notetakers stay quiet until
-  addressed. Do not fill pauses.
+  addressed. Do not fill pauses. In a group meeting a prompt rule alone does not
+  keep an agent silent; use the participant pattern in the meeting recipe.
 - Every `{{ var }}` has a missing-value fallback: a `default:` filter or an
   `{% if var != blank %}` branch ([dynamic-variables.md](dynamic-variables.md)).
   An unset variable renders as empty text, so a bare line around it breaks.
@@ -85,8 +86,8 @@ directive — "Start with: … Then STOP and wait." Never quote the opening.
 Then branches. What must never be skipped. One question per turn.
 
 ## TOOLS
-When to call `end_session` (and any other enabled tools). Timing rules —
-without them the agent never hangs up or hangs up mid-sentence.
+When to call each enabled tool. `end_session` timing: the ENDING THE CALL
+block in ending.md — without it the agent never hangs up or hangs up early.
 
 **Screen first.** When a tool changes what the user sees (a slide, an app
 view, the next step on screen), the reply that moves on starts with that tool
@@ -127,6 +128,9 @@ structure; that contract supplies its content.
 - Plain text in the model's **output**. No markdown, bullets, or URLs in what
   will be spoken.
 - Spell out numbers and symbols when they will be read aloud.
+- Any non-English or mixed-language Scenario (Hindi, Hinglish): load
+  [languages.md](../conversation/languages.md) — language codes, script,
+  switching, gender.
 - Realtime (Galaxy, Ocean, Landmass `gemini`/`openai`) hear audio. Landmass
   Cascade sees **transcripts** — only then load
   [../recipes/cascade-tts.md](../recipes/cascade-tts.md) (STT errors, SSML,

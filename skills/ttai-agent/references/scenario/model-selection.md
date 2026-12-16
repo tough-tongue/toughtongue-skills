@@ -90,14 +90,41 @@ Load [../recipes/cascade-tts.md](../recipes/cascade-tts.md) into
 `stt_provider`: `deepgram` | `cartesia` | `sarvam` | `google`. `stt_keyterms`:
 terms to boost Deepgram recognition. `stt_mode: "codemix"` (Sarvam only) writes
 Hinglish as Devanagari Hindi plus Latin English. `speed`: TTS rate multiplier
-(0.25-4; providers clamp tighter).
+(Cartesia 0.6–2.0, ElevenLabs 0.8–1.2; values outside are clamped).
 
 `gemini_realtime_config` tunes Gemini Live (Landmass `gemini*` only):
 `start_of_speech_sensitivity` / `end_of_speech_sensitivity` (`low`|`high`),
 `silence_duration_ms`, `prefix_padding_ms`, `activity_handling`
 (`interrupt`|`no_interruption`), `thinking_level`
 (`minimal`|`low`|`medium`|`high`), `thinking_budget`, `proactivity`,
-`enable_affective_dialog`. Unsupported settings are dropped server-side.
+`enable_affective_dialog`. Unsupported settings are dropped server-side: the
+current `gemini` and `gemini-stable` models ignore `thinking_*`, `proactivity`
+and `enable_affective_dialog`.
+
+`openai_realtime_config` tunes OpenAI realtime (Ocean, Landmass `openai`) in
+OpenAI's own session shape, such as `audio.input.turn_detection`.
+
+### Voice-to-voice on the phone
+
+When the user chooses voice-to-voice for a phone agent, start Landmass
+`gemini-stable` from these values, then tune from transcripts:
+
+```json
+{
+  "provider": "Landmass",
+  "model": "gemini-stable",
+  "gemini_realtime_config": {
+    "start_of_speech_sensitivity": "low",
+    "end_of_speech_sensitivity": "low",
+    "silence_duration_ms": 900
+  }
+}
+```
+
+Low sensitivities stop line noise and "hmm" from cutting the agent off.
+`silence_duration_ms` is the pause that ends the caller's turn: raise it if the
+agent talks over people, lower it if replies feel slow. The voice is
+`appearance.voice`; add no `tts_*`.
 
 ## Need-based overrides
 
@@ -109,6 +136,7 @@ Hinglish as Devanagari Hindi plus Latin English. `speed`: TTS rate multiplier
 | Polished TTS / full STT·LLM·TTS       | Landmass `cascade`                    |
 | `super` Scenario / live avatar        | Landmass `gemini` or `gemini-stable`  |
 | Silent meeting assistant              | `meet_assist`; verify its live schema |
+| Meeting participant, silent until called | `super` + standby flow on Landmass realtime ([recipe](../recipes/meeting-facilitation.md#participant-that-speaks-only-when-called)) |
 
 ## Situation → starting stamp
 
@@ -134,7 +162,8 @@ Overrides:
 - Cold call → Ocean only if Cascade / Cartesia is unavailable.
 - Cold call that is a long conversation with many back-and-forths → Cascade is
   still the default; ask the user whether to try voice-to-voice (Landmass
-  `gemini-stable` or Galaxy). Results vary by team, so it is their call.
+  `gemini-stable`, tuned as above, or Galaxy). Results vary by team, so it is
+  their call.
 - Coaching → Galaxy if Ocean is unavailable.
 - Sales also needs `skip_auto_start: true` (see [control.md](control.md)).
 

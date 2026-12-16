@@ -71,9 +71,10 @@ but you want realtime listening — no full Cascade speech blocks.
 natural cold-call voice and most teams run it. When the call is a long
 conversation with many back-and-forths (discovery beyond a handful of
 questions, consultative selling), ask the user whether to try a voice-to-voice
-stamp (Landmass `gemini-stable` or Galaxy) instead. Some teams saw better
-qualification that way on long calls; it is not consistent, so it is their
-call.
+stamp (Landmass `gemini-stable` with the
+[phone settings](../scenario/model-selection.md#voice-to-voice-on-the-phone), or
+Galaxy) instead. Some teams saw better qualification that way on long calls; it
+is not consistent, so it is their call.
 
 ---
 
@@ -112,8 +113,8 @@ Script all four branches:
 - **NO / NOT INTERESTED** — No worries! Thanks for your time. Have a great
   day! → follow the `end_session` turn rule.
 - **BUSY** — Totally get it — two minutes, or I can call back. When works?
-- **HOSTILE** — My apologies for the interruption. Have a great day! → follow
-  the `end_session` turn rule.
+- **HOSTILE** — My apologies for the interruption. → end the call in this same
+  turn.
 
 Example phrases anywhere in this recipe show tone and content. In
 `ai_instructions` label them `tone only` and never ask the agent to repeat them
@@ -200,7 +201,8 @@ instructions; do not call it in the same turn as a question or pitch.
 | **NURTURE**   | Partial data, door open, not ready         |
 | **DEAD LEAD** | Not interested, wrong number, DNC, hostile |
 
-Close each outcome, then follow the closing turn rule:
+Close each outcome with one closing line, then end the call as the ENDING THE
+CALL block says ([ending.md](../conversation/ending.md)):
 
 - **CONVERTED** — confirm date/time/action + warmth.
 - **NURTURE** — agree on a follow-up plan.
@@ -239,7 +241,7 @@ make admission or medical outcome guarantees. Speak with parent/guardian.
 
 **Foreclosure / Hardship:** Lead with empathy. Never pressure decisions under
 emotional duress. Never impersonate the lender/servicer. Offer the opt-out
-early. Use `disconnectDelaySeconds: 8`.
+early. Use `disconnectDelaySeconds: 10`.
 
 ---
 
@@ -269,12 +271,14 @@ You are [Name], [title] at [Company]. [One-line mission.]
 [Acknowledge → reframe → check in]
 ### Phase 4: Q&A + next step (keep the call OPEN)
 ### Phase 5: Close
-[State the goodbye. Wait for the lead's reply, then call end_session if they
-have not substantively re-opened the conversation.]
+[One closing line per outcome, each ending "Then end the call". ENDING THE
+CALL decides when the tool fires.]
 
 ## TOOLS
-Call end_session for CONVERTED / NURTURE / DEAD LEAD only after the lead's
-post-goodbye reply.
+[Other enabled tools and when to call them.]
+
+## ENDING THE CALL
+[The block from conversation/ending.md.]
 
 ## HANDLING QUESTIONS
 [FAQ guidance for likely product/company questions]
@@ -312,6 +316,10 @@ sell.
 
 **CRITICAL**: Cold call rubrics evaluate the **LEAD** (the human), not the AI.
 It is a lead-screening brief for the sales/ops team — NOT a performance review.
+For an agent that calls real leads, capture the outcome for the CRM with
+extraction instead ([extraction.md](../evaluation/extraction.md)): one
+`call_result` variable over CONVERTED / NURTURE / DEAD LEAD, plus 'Voicemail'
+and 'Ambiguous'.
 
 ```
 # [Company] Cold Call Report
@@ -364,7 +372,7 @@ didn't connect]
       "messages": [
         {
           "time_seconds": 350,
-          "message": "Wrap up — confirm data or next step and say goodbye. Wait for the lead's reply before end_session.",
+          "message": "Wrap up — confirm data or next step, then close as ENDING THE CALL says.",
           "end_turn": true
         }
       ]
@@ -374,11 +382,12 @@ didn't connect]
     "tools": {
       "end_session": {
         "should_register": true,
-        "add_to_system_prompt": true,
-        "tool_settings": { "disconnectDelaySeconds": 8 }
+        "add_to_system_prompt": false,
+        "tool_settings": { "disconnectDelaySeconds": 10, "minCallSeconds": 0 }
       }
     }
   },
+  "meeting_config": { "amd_config": { "enabled": true } },
   "session_analysis": { "is_auto_analysis": true, "is_auto_submit": true },
   "recording": { "type": "audio" }
 }

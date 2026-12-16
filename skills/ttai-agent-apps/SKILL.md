@@ -74,7 +74,8 @@ app editor, not over MCP.
 
 One round of questions; skip what is stated: what the app shows, what the agent
 changes mid-call (a slide, a status, a list item), what the learner can do in
-it, and which Scenario uses it. Split before writing:
+it, who keeps time (the voice, or the app: a timer, a paced exercise, media),
+and which Scenario uses it. Split before writing:
 
 - **Code**: `src/**`, fixed; the agent never edits it.
 - **Data**: small flat JSON or YAML files under `data/` that the agent
@@ -83,6 +84,9 @@ it, and which Scenario uses it. Split before writing:
 - **Learner actions**: the agent sees a click only if the app calls
   `emit` (`import { emit } from "./desktop-events"`). Prefer state the voice
   drives; emit only what the agent must react to.
+- **App-paced**: when the app keeps time, it runs the clock or media and emits
+  milestones while the agent stays quiet
+  ([runtime.md](references/runtime.md#timed-and-media-apps)).
 
 Screen rules ([references/layout.md](references/layout.md)):
 
@@ -192,7 +196,9 @@ when an older Scenario still carries one, drop it and send `app_ids`.
 the `[desktop:<app>]` event note to the prompt. `ai_instructions` then only
 needs the when (which phase shows which app), not the how, plus the
 screen-first rule once near its top (a new step opens with the write, with no
-words before it). The change applies to new sessions.
+words before it). The change applies to new sessions. For an app-paced app, set
+`strategy.silence` with `silence_threshold` longer than the longest run and
+`force_agent_to_speak: false`, so the agent is not nudged to talk over it.
 
 ### 7. Iterate
 
@@ -228,6 +234,8 @@ reload the page.
 - [ ] Compiled after the last `src/**` or `package.json` write (`build.state`)
 - [ ] `agent_desktop.tool_settings.app_ids` holds the FileBase id, other keys
       kept; `add_to_system_prompt: true`
+- [ ] App-paced: start flag, resumable clock, each milestone emitted once, no
+      sound before a tap
 
 ## Key Files
 
@@ -235,7 +243,7 @@ reload the page.
   required files, the README manual, worked example
 - [references/runtime.md](references/runtime.md): reading data, how updates
   reach the screen, app events, render surface, timing with the voice, input,
-  debugging
+  timed and media apps, debugging
 - [references/layout.md](references/layout.md): the slide canvas, the host's
   overlays and safe gaps, slide grammar, theme and type, pane-size checks
 - [references/doodle-theme.md](references/doodle-theme.md): the opt-in Doodle

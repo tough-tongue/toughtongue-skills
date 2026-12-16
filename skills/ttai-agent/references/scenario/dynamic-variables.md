@@ -29,7 +29,11 @@ itself is in [ai-instructions.md](ai-instructions.md).
   signed-in user when the template references them.
 - **Calls and bots** — `dynamic_vars` on `ttai:schedule_bot` (`kind: "phone"`
   or `"meeting"`). The same values reach post-session hooks.
-- All values arrive as **strings**.
+- **Set by the platform, on every channel** — `tt_session_type` (`web`,
+  `meeting_bot`, `sip_inbound`, or `sip_outbound`) and
+  `tt_call_time["<UTC offset>"]`, the session start time at that fixed offset.
+  Every `tt_*` name is reserved: never ask the user for one, pass one, or invent one.
+- All other values arrive as **strings**.
 
 ## What runs where
 
@@ -91,16 +95,25 @@ Each one replaces a copy of the Scenario.
 4. **Language per lead.** `{% case preferred_language %}` with a default and
    one block per language. Never announce the choice aloud.
 
-5. **Clock-aware rules.** The platform does not inject the time into
-   `ai_instructions`. Pass it as a variable (for example `current_datetime` as
-   `YYYY-MM-DD HH:MM`) and derive what the flow needs:
+5. **Clock-aware rules.** A phone agent knows the time only when the template
+   asks for it. `{{ tt_call_time["+05:30"] }}` renders as
+   `Wednesday, December 16, 2026 14:35:00 +05:30`. Pick the offset of the people
+   being called: `±HH:MM` in double quotes, in 15-minute steps from `-12:00` to
+   `+14:00`. It ignores daylight saving (US Eastern is `"-04:00"` in summer and
+   `"-05:00"` in winter). To branch on the hour, split the text; do not use the
+   `date` filter, which can shift it to another timezone in the browser:
 
    ```
-   {% assign hm = current_datetime | date: "%H%M" | plus: 0 %}
-   {% if hm < 1100 or hm > 1930 %}Experts are off now: book a time between eleven and seven thirty.{% endif %}
+   It is now {{ tt_call_time["+05:30"] }} for the caller.
+   {% assign clock = tt_call_time["+05:30"] | split: " " %}
+   {% assign hour = clock[4] | slice: 0, 2 | plus: 0 %}
+   {% if hour < 11 or hour >= 19 %}Experts are off now: book a time between eleven and seven.{% endif %}
    ```
 
-6. **Campaign text.**
+6. **One Scenario, several channels.**
+   `{% if tt_session_type == "sip_inbound" %}They called you: ask how you can help.{% elsif tt_session_type == "sip_outbound" %}You called them: say who you are and why.{% else %}Follow the browser flow.{% endif %}`
+
+7. **Campaign text.**
    `{% if current_offer != blank %}Mention {{ current_offer }} once, in your own words, after the first question.{% endif %}`
 
 ## Worked example

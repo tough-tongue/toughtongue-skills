@@ -27,8 +27,11 @@ Each channel: what the user experiences, then how it starts.
   the REST API, not MCP:
   [Create session](https://app.toughtongueai.com/docs/api-reference/sessions/create).
 
-Inbound calls route by trunk configuration in the web app; MCP lists trunks and
-calls. Choose the model for the voice and interaction, not the channel
+Inbound calls reach a Scenario two ways. A number bought from Tough Tongue AI is
+assigned with `ttai:assign_phone_number`
+([../mcp/tools.md](../mcp/tools.md#phone-numbers)). A customer's own carrier
+routes through an incoming trunk set up in the web app. Choose the model for the
+voice and interaction, not the channel
 ([../scenario/model-selection.md](../scenario/model-selection.md)). Phone runs
 use only server-side tools ([../scenario/runtime.md](../scenario/runtime.md)).
 
@@ -110,6 +113,10 @@ retries, in the callee's timezone:
   `neq` instead. Extraction must be on (`enable_extraction`,
   [../scenario/control.md](../scenario/control.md)). No outcome variable: say
   so and offer to add one before the campaign.
+- `retry_at_callback_time: true` — retries at the time the lead asked for, which
+  extraction records as `tt_callback_ts`. That call is dialed exactly then, even
+  outside office hours, and counts toward `max_retries`. With no callback time,
+  or one in the past, `delays_minutes` applies. Say this in the confirmation.
 - `check_recent_calls: true` — before each retry, skips it when a newer call
   with the same number and Scenario (inbound, call-now, or another schedule) no
   longer matches the conditions. Use it when leads may call back.

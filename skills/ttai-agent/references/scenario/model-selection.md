@@ -88,8 +88,9 @@ Load [../recipes/cascade-tts.md](../recipes/cascade-tts.md) into
 `tts_provider`: `cartesia` | `openai` | `elevenlabs` | `sarvam`.\
 `llm_provider`: `google` | `google_vertex` | `openai` | `cerebras` | `sarvam`.\
 `stt_provider`: `deepgram` | `cartesia` | `sarvam` | `google`. `stt_keyterms`:
-terms to boost Deepgram recognition. `speed`: TTS rate multiplier (0.25-4;
-providers clamp tighter).
+terms to boost Deepgram recognition. `stt_mode: "codemix"` (Sarvam only) writes
+Hinglish as Devanagari Hindi plus Latin English. `speed`: TTS rate multiplier
+(0.25-4; providers clamp tighter).
 
 `gemini_realtime_config` tunes Gemini Live (Landmass `gemini*` only):
 `start_of_speech_sensitivity` / `end_of_speech_sensitivity` (`low`|`high`),

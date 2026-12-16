@@ -35,6 +35,8 @@ Notes:
 - Inviting members, changing roles, creating organizations, and plan changes
   happen in the web app at
   [app.toughtongueai.com](https://app.toughtongueai.com).
+- `ttai:update_org` changes only an organization's description, logo and cover
+  image (edit role).
 - A `403` means the caller lacks access to that organization or resource: switch
   workspace or have the user fix membership in the app.
 

@@ -2,17 +2,26 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.toughtongueai/mcp",
   "title": "Tough Tongue AI",
-  "description": "Handle tough conversations with Tough Tongue AI — voice agents that take them (calls, demos, screening, booking) and roleplay that trains you for them. Create scenarios, pull session analytics, place phone calls, schedule meeting bots.",
+  "description": "Voice agents that take your phone calls and meetings, and roleplays that train you for tough ones.",
   "websiteUrl": "https://app.toughtongueai.com/docs/mcp",
   "repository": {
     "url": "https://github.com/tough-tongue/toughtongue-skills",
     "source": "github"
   },
-  "version": "2.0.0",
+  "version": "2026.12.16",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://api.toughtongueai.com/api/public/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/tough-tongue/toughtongue-skills/main/assets/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
     }
   ]
 }

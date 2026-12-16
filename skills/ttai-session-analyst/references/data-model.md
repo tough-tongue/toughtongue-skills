@@ -29,8 +29,8 @@ type-specific parameters go in `filters`. Usage is `ttai:get_workspace_info`. Pa
 
 **List `sessions` (typed)**
 
-- Filters: `ids`, `scenario_ids`, `statuses`. Plus `include_fields`, `cursor`,
-  `limit`, `include_total`.
+- Filters (at most 50 values each): `ids`, `scenario_ids`, `statuses`. Plus
+  `include_fields`, `cursor`, `limit`, `include_total`.
 - Newest first by `created_at`. `total` only with `include_total: true`.
 
 **List `sessions` (legacy enriched)** — any of these filters selects it:
@@ -48,7 +48,7 @@ type-specific parameters go in `filters`. Usage is `ttai:get_workspace_info`. Pa
 - `id`, optional `include_fields` (`participant`, `recording` →
   `recording_present`, `transcript`, `evaluation`, `extraction`, `processing`).
   `recording_url` instead returns the enriched record with a signed recording
-  URL.
+  URL; only this single read accepts it, never a list.
 
 **Workspace `usage`** — `ttai:get_workspace_info(sections: ["usage"])`
 

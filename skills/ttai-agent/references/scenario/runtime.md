@@ -87,10 +87,10 @@ Every entry in `tools_config.tools.<tool_id>` has two booleans:
 
 - **Tool set** — browser: full catalog (card, mcq, browser, slides, ...). Phone
   (SIP): server-side only — `end_session`, `knowledge_base_search`,
-  `collect_data`, `cold_transfer`, `ask_conductor` if an on-demand conductor
-  message is set, `getKnowledgeBite` and `listKnowledgeBites` if
-  `knowledge_filebase_ids` is set, and attached Custom Functions and MCP
-  servers.
+  `collect_data`, `cold_transfer`, `ivr_navigation`, `ask_conductor` if an
+  on-demand conductor message is set, `getKnowledgeBite` and
+  `listKnowledgeBites` if `knowledge_filebase_ids` is set, and attached Custom
+  Functions and MCP servers.
 - **Visual tools (card/mcq/slides)** — browser: work. Phone (SIP): silently
   unavailable — don't prescribe them for phone scenarios.
 
@@ -159,7 +159,7 @@ Two modes after `silence_threshold` ms of nobody speaking:
   flows where silence genuinely means the user left.
 - **Talkative** (`end_session: false`) — keep the call alive:
   - `force_agent_to_speak: true` → inject a static "check in with the user and
-    continue" directive.
+    continue" directive, or `nudge_text` when set.
   - `force_agent_to_speak: false` → a lightweight LLM decides whether to
     interject and what to say (pushes the conversation forward, checks if the
     user is still there after repeated nudges).

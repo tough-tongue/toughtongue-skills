@@ -28,7 +28,9 @@ Create **requires** `name` and `ai_instructions`; set the rest deliberately.
 
 - `id` — update only.
 - `name` — short display title.
-- `type` — `default` (usual), `super`, `quiz`, `coding`, `meet_assist`.
+- `type` — `default` (usual), `super`, `quiz`, `meet_assist`, `video`.
+- `media` — `video` only: `media.video` holds the uploaded video
+  ([../recipes/video-qa.md](../recipes/video-qa.md)).
 - `user_friendly_description` — 1–2 public sentences.
 - `user_instructions` — what the human reads before starting.
 - `stages` — `super` only: stages with `flows` (sub-agents).
@@ -36,8 +38,9 @@ Create **requires** `name` and `ai_instructions`; set the rest deliberately.
   token to open and `session_credentials: "bot_uc"` on every meeting bot;
   phone calls still run it. Private only on request
   ([../entities/account-and-access.md](../entities/account-and-access.md#scenario-visibility)).
-- `is_recording` — default `false`; set `true` for voice.
-- `recording_mode` — `standard` (default) or `turbo`.
+- `recording` — `{ "type": "none" | "audio" | "video", "mode": "standard" |
+  "turbo" }`; `turbo` is for video only. Use `audio` for voice agents. It wins
+  over the older `is_recording` and `recording_mode`, which still work.
 - `passcode`, `starts_at`, `ends_at`, `access`, `analysis_access` — visibility;
   see [../entities/account-and-access.md](../entities/account-and-access.md).
 - `user_metadata` — filterable key-value pairs (string values).
@@ -46,7 +49,7 @@ Create **requires** `name` and `ai_instructions`; set the rest deliberately.
 
 `super` needs a Landmass model and a non-empty first stage with flows (each
 flow: `name`, `instructions`; stage: `name`, `instructions`, `goal`, `role`).
-`coding` uses `coding_question`. Never send `super_agent`.
+Never send `super_agent`.
 
 ## strategy
 
@@ -90,7 +93,8 @@ flow: `name`, `instructions`; stage: `name`, `instructions`, `goal`, `role`).
 
 **Silence:** `silence_threshold` in ms (minimum 3000); `end_session: true` hangs
 up, `false` keeps the call alive; `force_agent_to_speak: true` injects a fixed
-check-in, `false` lets a small model write the nudge. Practice default:
+check-in, `false` lets a small model write the nudge; `nudge_text` replaces the
+fixed check-in with your own words. Practice default:
 5000–8000, `end_session: false`. Roleplay counterparts (prospect, interviewer)
 use `force_agent_to_speak: false` so the nudge stays in character; AI-led
 callers use `true`, and outbound calls run lower thresholds (3000–5000) than
@@ -179,13 +183,23 @@ Faces come from `ttai:list_resources` with resource type `avatar` (`type`
   `knowledge_filebase_ids` gives the agent `getKnowledgeBite` and
   `listKnowledgeBites`.
 - `collect_data` — phone: record structured answers.
-- `cold_transfer` — phone: transfer to `tool_settings.transfer_to`.
+- `cold_transfer` — phone: hand the caller to a person at
+  `tool_settings.transfer_to` (E.164). By default the caller leaves the agent at
+  once. `mode: "warm"` makes the agent phone and brief that person first, then
+  connect them; if nobody answers, the caller returns to the agent. Warm needs
+  an outbound call: an inbound call falls back to a cold transfer. Warm settings:
+  `briefing_instructions` (what to tell the person), `briefing: "announce"` (one
+  message instead of a conversation), `wait: "agent"` (beta: the agent keeps
+  talking to the caller instead of hold music).
+- `ivr_navigation` — phone: the agent presses keypad keys to get through
+  automated menus. `read_keys: true` also passes keys the caller presses to the
+  agent.
 
 Phone (SIP) runs only server-side tools: `end_session`, `knowledge_base_search`,
-`collect_data`, `cold_transfer`, `ask_conductor` when an on-demand conductor
-message exists, `getKnowledgeBite` and `listKnowledgeBites` when
-`knowledge_filebase_ids` is set, and attached Custom Functions and MCP servers.
-Visual tools are unavailable on phone — never prescribe them there.
+`collect_data`, `cold_transfer`, `ivr_navigation`, `ask_conductor` when an
+on-demand conductor message exists, `getKnowledgeBite` and `listKnowledgeBites`
+when `knowledge_filebase_ids` is set, and attached Custom Functions and MCP
+servers. Visual tools are unavailable on phone — never prescribe them there.
 
 | Tool                    | Cold call | Sales | Coaching          |
 | ----------------------- | --------- | ----- | ----------------- |
@@ -278,10 +292,11 @@ Scenario.
   so the user gets no report ([rubric.md](rubric.md)). With no rubric, turn it
   on when anyone will read reports. Turn it off only when the user asks.
 - `is_auto_submit: true` uploads a recorded session without asking the user (it
-  matters only with `is_recording`).
+  matters only when recording is on).
 - `evaluation_target`: the participant to score in multi-party sessions.
 - `enable_extraction` + `extraction_vars` (`name`, `description`, `type`:
-  `text`|`number`|`boolean`|`list`|`date`) for structured capture.
+  `text`|`number`|`boolean`|`list`|`date`) for structured capture. Names that
+  start with `tt_` are reserved.
 - `analysis_tier`: `standard` (default) or `premium`. `multimodal_analysis`
   analyzes video/audio (plan-gated); `video_config` clips or downsamples.
 - `admin_email` (comma-separated) with `email_analysis` / `email_transcript`
@@ -291,7 +306,9 @@ Scenario.
 - `learning_config` (`user_prompt`, `analysis_limit`) drives transcript-based
   Scenario learning.
 - `memory: { "is_memory": true }` lets the agent recall a returning user's prior
-  sessions; `short_mem_prompt` shapes the summary kept per session.
+  sessions; `short_mem_prompt` shapes the summary kept per session. The user sets
+  up an Agentic Coach (`memory_system: "agentic"`, `co_agent_id`) in the web app:
+  keep both as they are when you edit such a Scenario.
 - `transcribe_config.language` must match `appearance.language_code`.
 
 ## meeting_config
@@ -331,7 +348,7 @@ configure only from the live schema.
 `knowledge_base_ids` (legacy RAG), `knowledge_filebase_ids` (knowledge
 FileBases, see [tools.md](../mcp/tools.md#knowledge-filebases)),
 `custom_function_ids`, `pre_connect`, and `mcp_server_ids`
-(`catalog:<id>` or `custom:<id>`) attach existing resources. Discover safe IDs
+(plain IDs from type `mcp-servers`) attach existing resources. Discover safe IDs
 with `ttai:list_resources` (types in `ttai:read_guide`), or use IDs from a
 trusted workspace call. The server rejects IDs you cannot see. An ID list you
 send replaces the stored list. Of these, MCP creates only knowledge FileBases

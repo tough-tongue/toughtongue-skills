@@ -69,8 +69,10 @@ The core job. Full procedure:
 Loop: resolve workspace → fetch current Scenario
 (`ttai:get_resource(scenarios)`) → load the matching recipe and Scenario
 references → draft → load the live write schema → write → re-fetch → report the
-change, the run link `https://app.toughtongueai.com/run/<scenario_id>`, and that
-edits affect new sessions only.
+change, the run link (an org Scenario's is
+`https://<org slug>.app.toughtongueai.com/run/<scenario_id>`; see
+[entities/account-and-access.md](references/entities/account-and-access.md#scenario-visibility)),
+and that edits affect new sessions only.
 
 ## Job router
 

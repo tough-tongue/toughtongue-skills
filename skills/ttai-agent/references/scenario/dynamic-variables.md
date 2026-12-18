@@ -18,9 +18,9 @@ itself is in [ai-instructions.md](ai-instructions.md).
 
 ## Where values come from
 
-- **Run link or embed** — `?t_<name>=<value>` on
-  `https://app.toughtongueai.com/run/<scenario_id>` or an embed URL. The `t_`
-  prefix is stripped, so `?t_level=L2` fills `{{ level }}`.
+- **Run link or embed** — `?t_<name>=<value>` on the
+  [run link](../entities/account-and-access.md#scenario-visibility) or an embed
+  URL. The `t_` prefix is stripped, so `?t_level=L2` fills `{{ level }}`.
 - **Web run page** — the app lists every variable the template references
   (inside `if` and `case` blocks too; `assign` locals excluded) and asks for the
   ones the link did not supply. The user may start with blanks; a blank is

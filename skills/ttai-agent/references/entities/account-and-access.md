@@ -73,8 +73,19 @@ Notes:
 - `analysis_access` — `default` (run page only), `always` (everywhere), `never`
   (owner share links only).
 
-Run link: `https://app.toughtongueai.com/run/<scenario_id>`. Embeds and iframes
-use the same Scenario ID and visibility rules.
+Run link, by the workspace that owns the Scenario:
+
+- **Organization** — `https://<slug>.app.toughtongueai.com/run/<scenario_id>`,
+  where `<slug>` is that organization's `slug` from `ttai:get_workspace_info`
+  (`organizations`), never its `id`. On the bare `app.toughtongueai.com` host
+  an org Scenario does not open: the run page stays on "Loading..." and the
+  embed shows "Scenario unavailable".
+- **Personal** — `https://app.toughtongueai.com/run/<scenario_id>`.
+
+Embeds (`/embed/<scenario_id>`) use the same host, Scenario ID, and visibility
+rules. Every path answers HTTP 200, even a wrong ID or slug, so check a link by
+opening it and seeing the Scenario's name; if you cannot open it, say the link
+is unchecked.
 
 **Choose public by default.** Send `is_public: true` on create, including for
 drafts, pre-reads, and test Scenarios: a public run link is the simplest share,
@@ -116,7 +127,9 @@ Notes:
 3. Before sharing a private Scenario, mint a SAT or confirm `is_public`.
    A meeting bot for a private Scenario is sent with
    `session_credentials: "bot_uc"`; a phone call runs it as is.
-4. Never invent organization IDs, tokens, or plan facts.
+4. Share an org Scenario on the org's subdomain
+   (`<slug>.app.toughtongueai.com`), never the bare host.
+5. Never invent organization IDs, tokens, or plan facts.
 
 ## Key Files
 

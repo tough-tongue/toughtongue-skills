@@ -16,7 +16,9 @@ Scenario is a definition; a **session** is one run of it.
 Each channel: what the user experiences, then how it starts.
 
 - **Web app** — browser roleplay or agent at the run link. Starts at
-  `https://app.toughtongueai.com/run/<scenario_id>`.
+  `https://app.toughtongueai.com/run/<scenario_id>`, or on the org's subdomain
+  for an org Scenario
+  ([account-and-access.md](account-and-access.md#scenario-visibility)).
 - **Embed** — the same runtime inside a host product (iframe). Starts from the
   `create_token` (`scenario_access`) `url`; same visibility rules.
 - **Phone (SIP)** — outbound or inbound call. Starts with `ttai:list_resources(sip-trunks)`

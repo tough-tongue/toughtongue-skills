@@ -73,10 +73,10 @@ validation error, fix the named field and retry.
 Before hand-off, test any branch or pressure rule
 ([testing.md](../evaluation/testing.md)).
 
-Return the run link `https://app.toughtongueai.com/run/<scenario_id>`. For a
+Return the run link, on the organization's subdomain for an org Scenario. For a
 private Scenario (only when the user asked to limit access), offer a Scenario
 Access Token when the user wants to share it
-([../entities/account-and-access.md](../entities/account-and-access.md)).
+([../entities/account-and-access.md](../entities/account-and-access.md#scenario-visibility)).
 Recorded browser steps → the `ttai-browser-demo-builder` skill.
 
 ## Edit

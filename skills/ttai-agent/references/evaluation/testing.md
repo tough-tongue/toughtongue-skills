@@ -3,9 +3,9 @@
 Prove a Scenario follows its rules before a learner, customer, or campaign
 meets it.
 
-- **Branches:** for `{% if %}` or `{% case %}` branches, open one run link per
-  value (`https://app.toughtongueai.com/run/<scenario_id>?t_level=L2`) and one
-  with the value left out. Never pass a `tt_` variable; test those on the
+- **Branches:** for `{% if %}` or `{% case %}` branches, open one
+  [run link](../entities/account-and-access.md#scenario-visibility) per value
+  (`<run link>?t_level=L2`) and one with the value left out. Never pass a `tt_` variable; test those on the
   surface that sets them.
 - **Rules under pressure:** a gated reveal, a red line (a walk-away price, a
   concession floor), an exit rule, or anything that must hold under repeated

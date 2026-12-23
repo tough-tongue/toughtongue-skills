@@ -43,7 +43,9 @@ web app otherwise prompts the user for missing ones); calls and bots take
 archived version (`ttai:list_resources(scenario-versions)`).
 
 `meet_assist` Scenarios are silent text overlays for meetings, not ordinary
-voice agents; configure them only from the live schema.
+voice agents; configure them only from the live schema. The type is retired
+for new work: `ttai:get_schema` lists it only in a workspace that already runs
+one, so never propose it where the schema omits it.
 
 ## Starting a run
 

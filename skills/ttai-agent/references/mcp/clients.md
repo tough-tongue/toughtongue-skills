@@ -127,7 +127,8 @@ the headless setup page linked under Auth.
 {
   "mcpServers": {
     "ttai": {
-      "httpUrl": "https://api.toughtongueai.com/api/public/mcp"
+      "type": "http",
+      "url": "https://api.toughtongueai.com/api/public/mcp"
     }
   }
 }

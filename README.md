@@ -71,7 +71,13 @@ Settings > Plugins > Team Marketplaces > Add Marketplace > Import from Repo,
 enter `https://github.com/tough-tongue/toughtongue-skills`, then install
 **toughtongue**.
 
-**Windsurf, Gemini CLI, and other coding agents**
+**Gemini CLI**
+
+```bash
+gemini extensions install https://github.com/tough-tongue/toughtongue-skills
+```
+
+**Windsurf and other coding agents**
 
 ```bash
 npx skills add tough-tongue/toughtongue-skills

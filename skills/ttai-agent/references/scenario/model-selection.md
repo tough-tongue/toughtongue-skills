@@ -135,7 +135,7 @@ agent talks over people, lower it if replies feel slow. The voice is
 | Selected or cloned external voice     | Landmass realtime + `tts_*`           |
 | Polished TTS / full STT·LLM·TTS       | Landmass `cascade`                    |
 | `super` Scenario / live avatar        | Landmass `gemini` or `gemini-stable`  |
-| Silent meeting assistant              | `meet_assist`; verify its live schema |
+| Silent meeting assistant              | `meet_assist`, only if the live schema lists it |
 | Meeting participant, silent until called | `super` + standby flow on Landmass realtime ([recipe](../recipes/meeting-facilitation.md#participant-that-speaks-only-when-called)) |
 
 ## Situation → starting stamp

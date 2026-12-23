@@ -102,19 +102,19 @@ third.
 - **Coding agents** — one string in every plugin and marketplace manifest:
   `plugin.json`, `.claude-plugin/*`, `.codex-plugin/plugin.json`
   (`description` and `interface.longDescription`), `.cursor-plugin/*`,
-  `.plugin/*`. Codex `interface.shortDescription` is the only short form.
+  `.plugin/*`, `gemini-extension.json`. Codex `interface.shortDescription` is the only short form.
 - **Web agents** — `server.json` (MCP registry, read by web connectors).
 
 ## Versioning
 
 Bump the version in all plugin manifests together (`plugin.json`,
 `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
-`.cursor-plugin/plugin.json`) on any user-visible change. The explicit `version` field controls when installed users receive
+`.cursor-plugin/plugin.json`, `gemini-extension.json`) on any user-visible change. The explicit `version` field controls when installed users receive
 updates — without a bump, Claude Code users on marketplace installs do not
 update.
 
 `server.json` versions the hosted server, not the plugin: its `version` is the
-server's own version (`2026-12-16` → `2026.12.16`). Its `description` stays
+server's own version (`2026-12-17` → `2026.12.17`). Its `description` stays
 ≤ 100 characters; the registry rejects longer ones.
 
 ### Official MCP Registry

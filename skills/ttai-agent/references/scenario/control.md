@@ -28,7 +28,8 @@ Create **requires** `name` and `ai_instructions`; set the rest deliberately.
 
 - `id` — update only.
 - `name` — short display title.
-- `type` — `default` (usual), `super`, `quiz`, `meet_assist`, `video`.
+- `type` — `default` (usual), `super`, `quiz`, `video`; `meet_assist` only
+  where `ttai:get_schema` still lists it (retired for new workspaces).
 - `media` — `video` only: `media.video` holds the uploaded video
   ([../recipes/video-qa.md](../recipes/video-qa.md)).
 - `user_friendly_description` — 1–2 public sentences.
